@@ -7,7 +7,7 @@ import com.deepgram.resources.listen.v1.websocket.V1WebSocketClient;
 import com.deepgram.sagemaker.SageMakerConfig;
 import com.deepgram.sagemaker.SageMakerTransportFactory;
 import com.deepgram.types.ListenV1Model;
-import java.io.RandomAccessFile;
+import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.file.Files;
@@ -53,6 +53,11 @@ public class LiveStreamingSageMaker {
             System.err.println("Download from: https://dpgr.am/spacewalk.wav");
             System.exit(1);
         }
+
+        // Parse WAV header for pacing
+        byte[] audio = Files.readAllBytes(audioFile);
+        int chunkSize = 8192;
+        long sleepMicros = wavChunkSleepMicros(audio, chunkSize);
 
         // Create the SageMaker transport factory
         SageMakerConfig config = SageMakerConfig.builder()
@@ -110,27 +115,6 @@ public class LiveStreamingSageMaker {
         connectFuture.get(10, TimeUnit.SECONDS);
         System.out.println("Connected. Streaming audio...\n");
 
-        // Parse WAV header for pacing
-        int sampleRate;
-        int blockAlign;
-        try (RandomAccessFile raf = new RandomAccessFile(audioFile.toFile(), "r")) {
-            raf.skipBytes(24);
-            byte[] srBytes = new byte[4];
-            raf.read(srBytes);
-            sampleRate = ByteBuffer.wrap(srBytes).order(ByteOrder.LITTLE_ENDIAN).getInt();
-
-            raf.skipBytes(4); // skip byte rate
-            byte[] baBytes = new byte[2];
-            raf.read(baBytes);
-            blockAlign = ByteBuffer.wrap(baBytes).order(ByteOrder.LITTLE_ENDIAN).getShort() & 0xFFFF;
-        }
-
-        // Read and send audio paced to real-time (including WAV header)
-        byte[] audio = Files.readAllBytes(audioFile);
-        int chunkSize = 8192;
-        double framesPerChunk = (double) chunkSize / blockAlign;
-        long sleepMicros = (long) (framesPerChunk / sampleRate * 1_000_000);
-
         for (int i = 0; i < audio.length; i += chunkSize) {
             int end = Math.min(i + chunkSize, audio.length);
             byte[] chunk = new byte[end - i];
@@ -148,5 +132,38 @@ public class LiveStreamingSageMaker {
         wsClient.disconnect();
         factory.shutdown();
         System.out.println("Done.");
+    }
+
+    static long wavChunkSleepMicros(byte[] audio, int chunkSize) throws IOException {
+        ByteBuffer wav = ByteBuffer.wrap(audio);
+        if (wav.remaining() < 12 || wav.getInt(0) != 0x52494646 || wav.getInt(8) != 0x57415645) {
+            throw new IOException("Expected a RIFF/WAVE file");
+        }
+
+        wav.order(ByteOrder.LITTLE_ENDIAN);
+        for (int offset = 12; offset <= audio.length - 8; ) {
+            int payload = offset + 8;
+            long length = Integer.toUnsignedLong(wav.getInt(offset + 4));
+            // RIFF chunks with odd payload lengths have one padding byte.
+            long next = payload + length + (length & 1);
+            if (next > audio.length) {
+                throw new IOException("Truncated WAV chunk");
+            }
+
+            if (wav.getInt(offset) == 0x20746d66) { // "fmt " in little-endian order
+                if (length < 16) {
+                    throw new IOException("Incomplete WAV format chunk");
+                }
+                long sampleRate = Integer.toUnsignedLong(wav.getInt(payload + 4));
+                int blockAlign = Short.toUnsignedInt(wav.getShort(payload + 12));
+                if (sampleRate == 0 || blockAlign == 0) {
+                    throw new IOException("Invalid WAV sample rate or block alignment");
+                }
+                return chunkSize * 1_000_000L / (sampleRate * blockAlign);
+            }
+
+            offset = (int) next;
+        }
+        throw new IOException("Missing WAV format chunk");
     }
 }
