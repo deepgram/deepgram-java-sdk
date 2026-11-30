@@ -4,9 +4,10 @@ import com.deepgram.resources.speak.v1.types.SpeakV1CloseType;
 import com.deepgram.resources.speak.v1.types.SpeakV1Flush;
 import com.deepgram.resources.speak.v1.types.SpeakV1FlushType;
 import com.deepgram.resources.speak.v1.types.SpeakV1Text;
+import com.deepgram.resources.speak.v1.websocket.V1ConnectOptions;
 import com.deepgram.resources.speak.v1.websocket.V1WebSocketClient;
-import java.io.FileOutputStream;
-import java.io.OutputStream;
+import com.deepgram.types.SpeakV1Encoding;
+import com.deepgram.types.SpeakV1SampleRate;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -19,6 +20,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  * <p>Usage: java StreamingTts [output-file]
  */
 public class StreamingTts {
+    private static final SpeakV1SampleRate SAMPLE_RATE = SpeakV1SampleRate.TWENTY_FOUR_THOUSAND;
+
     public static void main(String[] args) {
         // Get API key from environment
         String apiKey = System.getenv("DEEPGRAM_API_KEY");
@@ -45,9 +48,8 @@ public class StreamingTts {
         CountDownLatch closeLatch = new CountDownLatch(1);
         AtomicInteger audioChunks = new AtomicInteger(0);
 
-        try {
-            OutputStream audioOutput = new FileOutputStream(outputFile);
-            final String outputPath = outputFile;
+        int sampleRate = Integer.parseInt(SAMPLE_RATE.toString());
+        try (WavFile audioOutput = new WavFile(outputFile, sampleRate)) {
 
             // Register event handlers before connecting
             wsClient.onConnected(() -> {
@@ -83,18 +85,16 @@ public class StreamingTts {
             });
 
             wsClient.onDisconnected(reason -> {
-                try {
-                    audioOutput.close();
-                } catch (Exception e) {
-                    // ignore
-                }
                 System.out.println(
                         "\nConnection closed (code: " + reason.getCode() + ", reason: " + reason.getReason() + ")");
                 closeLatch.countDown();
             });
 
             // Connect to the WebSocket
-            CompletableFuture<Void> connectFuture = wsClient.connect();
+            CompletableFuture<Void> connectFuture = wsClient.connect(V1ConnectOptions.builder()
+                    .encoding(SpeakV1Encoding.LINEAR16)
+                    .sampleRate(SAMPLE_RATE)
+                    .build());
             connectFuture.get(10, TimeUnit.SECONDS);
 
             // Send text chunks for TTS conversion
@@ -124,13 +124,13 @@ public class StreamingTts {
             closeLatch.await(10, TimeUnit.SECONDS);
 
             System.out.printf("%nTotal audio chunks received: %d%n", audioChunks.get());
-            System.out.printf("Audio saved to %s%n", outputPath);
-
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());
             e.printStackTrace();
+            return;
         } finally {
             wsClient.disconnect();
         }
+        System.out.printf("Audio saved to %s%n", outputFile);
     }
 }

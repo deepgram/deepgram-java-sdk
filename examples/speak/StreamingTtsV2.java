@@ -9,8 +9,6 @@ import com.deepgram.resources.speak.v2.websocket.V2ConnectOptions;
 import com.deepgram.resources.speak.v2.websocket.V2WebSocketClient;
 import com.deepgram.types.SpeakV2Encoding;
 import com.deepgram.types.SpeakV2SampleRate;
-import java.io.FileOutputStream;
-import java.io.OutputStream;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -40,8 +38,6 @@ public class StreamingTtsV2 {
     // Single source of truth for the audio format, shared by the connect() call and the
     // playback-offset math below so the two can't drift.
     private static final SpeakV2SampleRate SAMPLE_RATE = SpeakV2SampleRate.SIXTEEN_THOUSAND;
-    private static final int BYTES_PER_SAMPLE = 2; // LINEAR16 mono
-    private static final long BYTES_PER_SECOND = Long.parseLong(SAMPLE_RATE.toString()) * BYTES_PER_SAMPLE;
 
     public static void main(String[] args) {
         // Get API key from environment
@@ -71,8 +67,9 @@ public class StreamingTtsV2 {
         // Total audio bytes received so far — used to estimate the playback offset for barge-in.
         AtomicLong bytesReceived = new AtomicLong(0);
 
-        try (OutputStream audioOutput = new FileOutputStream(outputFile)) {
-            final String outputPath = outputFile;
+        int sampleRate = Integer.parseInt(SAMPLE_RATE.toString());
+        long bytesPerSecond = (long) sampleRate * WavFile.BYTES_PER_SAMPLE;
+        try (WavFile audioOutput = new WavFile(outputFile, sampleRate)) {
 
             // Register event handlers before connecting
             wsClient.onConnected(() -> {
@@ -132,7 +129,6 @@ public class StreamingTtsV2 {
             });
 
             wsClient.onDisconnected(reason -> {
-                // audioOutput is closed by try-with-resources when the block exits.
                 System.out.println(
                         "\nConnection closed (code: " + reason.getCode() + ", reason: " + reason.getReason() + ")");
                 closeLatch.countDown();
@@ -165,7 +161,7 @@ public class StreamingTtsV2 {
             // Let some audio arrive, then barge in. In a real app you'd trigger this when the user starts
             // speaking; here we interrupt after a fixed delay and report how much audio had played.
             Thread.sleep(1500);
-            long playedMs = bytesReceived.get() * 1000 / BYTES_PER_SECOND;
+            long playedMs = bytesReceived.get() * 1000 / bytesPerSecond;
             System.out.printf("%nBarging in at ~%d ms of played audio%n", playedMs);
             wsClient.sendInterrupt(SpeakV2Interrupt.builder()
                     .playbackOffset(SpeakV2InterruptPlaybackOffset.builder()
@@ -187,13 +183,13 @@ public class StreamingTtsV2 {
             closeLatch.await(10, TimeUnit.SECONDS);
 
             System.out.printf("%nTotal audio chunks received: %d%n", audioChunks.get());
-            System.out.printf("Audio saved to %s%n", outputPath);
-
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());
             e.printStackTrace();
+            return;
         } finally {
             wsClient.disconnect();
         }
+        System.out.printf("Audio saved to %s%n", outputFile);
     }
 }
