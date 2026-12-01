@@ -1,0 +1,73 @@
+# v0.11 to v0.12 Migration Guide
+
+This guide covers the breaking source change in Deepgram Java SDK `0.12.0`. The management API key creation request is now a typed request class in a new package. The release also adds the Nvidia Think provider, which is additive.
+
+## Update the dependency
+
+Upgrade to `0.12.0` with Gradle or Maven.
+
+**Gradle**
+
+```groovy
+dependencies {
+    implementation 'com.deepgram:deepgram-java-sdk:0.12.0'
+}
+```
+
+**Maven**
+
+```xml
+<dependency>
+    <groupId>com.deepgram</groupId>
+    <artifactId>deepgram-java-sdk</artifactId>
+    <version>0.12.0</version>
+</dependency>
+```
+
+## Create key request
+
+`CreateKeyV1Request` was an untyped union that wrapped a plain `Object`, usually a `Map`. It is now a typed request class with a builder, and it moved to the `keys.requests` package. The `keys().create(projectId, request)` method signatures are unchanged.
+
+| Old | New |
+| --- | --- |
+| `com.deepgram.types.CreateKeyV1Request` | `com.deepgram.resources.manage.v1.projects.keys.requests.CreateKeyV1Request` |
+| `CreateKeyV1Request.of(Object)` | `CreateKeyV1Request.builder()...build()` |
+| `CreateKeyV1Request.get()` and `visit(...)` | Removed; use the typed getters such as `getComment()` and `getScopes()` |
+
+`comment` is required and is the first builder stage. `scopes`, `tags`, `expirationDate`, and `timeToLiveInSeconds` are optional.
+
+**v0.11**
+
+```java
+import com.deepgram.types.CreateKeyV1Request;
+
+client.manage().v1().projects().keys().create(
+    projectId,
+    CreateKeyV1Request.of(Map.of(
+        "comment", "example",
+        "scopes", List.of("member")
+    ))
+);
+```
+
+**v0.12**
+
+```java
+import com.deepgram.resources.manage.v1.projects.keys.requests.CreateKeyV1Request;
+
+client.manage().v1().projects().keys().create(
+    projectId,
+    CreateKeyV1Request.builder()
+        .comment("example")
+        .addScopes("member")
+        .build()
+);
+```
+
+To set an expiry, use `.expirationDate(OffsetDateTime)` or `.timeToLiveInSeconds(Double)`. Use `.additionalProperty(key, value)` for any field the typed request does not model.
+
+## Nvidia Think provider
+
+Agent Think settings now accept an Nvidia provider through `ThinkSettingsV1Provider.nvidia(Nvidia)`. This is additive and needs no code changes.
+
+If you implement `ThinkSettingsV1Provider.Visitor`, you do not need to add `visitNvidia`. It is a default method that routes to `_visitUnknown`, the same as `visitDeepgram`, so existing implementations keep compiling. Override it to handle the new provider.
