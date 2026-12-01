@@ -752,6 +752,10 @@ public class RegenTypesTest {
                             .getMethod("visitDeepgram", DeepgramThinkProvider.class)
                             .isDefault())
                     .isTrue();
+            assertThat(ThinkSettingsV1Provider.Visitor.class
+                            .getMethod("visitNvidia", com.deepgram.types.Nvidia.class)
+                            .isDefault())
+                    .isTrue();
         }
     }
 

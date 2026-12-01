@@ -174,9 +174,13 @@ public final class ThinkSettingsV1Provider {
 
         T visitGroq(Groq groq);
 
-        T visitNvidia(Nvidia nvidia);
+        default T visitNvidia(Nvidia nvidia) {
+            return _visitUnknown(nvidia);
+        }
 
-        T visitDeepgram(DeepgramThinkProvider deepgram);
+        default T visitDeepgram(DeepgramThinkProvider deepgram) {
+            return _visitUnknown(deepgram);
+        }
 
         T _visitUnknown(Object unknownType);
     }
