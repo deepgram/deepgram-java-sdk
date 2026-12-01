@@ -26,7 +26,7 @@ dependencies {
 
 ## Create key request
 
-`CreateKeyV1Request` was an untyped union that wrapped a plain `Object`, usually a `Map`. It is now a typed request class with a builder, and it moved to the `keys.requests` package. The `keys().create(projectId, request)` method signatures are unchanged.
+`CreateKeyV1Request` was an untyped union that wrapped a plain `Object`, usually a `Map`. It is now a typed request class with a builder, and it moved to the `keys.requests` package. The `keys().create(projectId, request)` method names are unchanged, but the `request` parameter is now the new class, so existing callers do not compile until they migrate.
 
 | Old | New |
 | --- | --- |

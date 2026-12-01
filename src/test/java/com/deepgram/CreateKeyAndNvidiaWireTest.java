@@ -8,9 +8,11 @@ import com.deepgram.resources.manage.v1.projects.keys.requests.CreateKeyV1Reques
 import com.deepgram.types.CreateKeyV1Response;
 import com.deepgram.types.Nvidia;
 import com.deepgram.types.NvidiaReasoningMode;
+import com.deepgram.types.ThinkSettingsV1;
 import com.deepgram.types.ThinkSettingsV1Provider;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.time.OffsetDateTime;
 import java.util.concurrent.TimeUnit;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
@@ -68,6 +70,7 @@ class CreateKeyAndNvidiaWireTest {
                                 .addScopes("usage:write")
                                 .tags(java.util.List.of("sdk"))
                                 .timeToLiveInSeconds(120.0)
+                                .expirationDate(OffsetDateTime.parse("2027-01-02T03:04:05Z"))
                                 .build());
 
         RecordedRequest request = server.takeRequest(5, TimeUnit.SECONDS);
@@ -80,7 +83,8 @@ class CreateKeyAndNvidiaWireTest {
         assertThat(body.get("scopes").get(0).asText()).isEqualTo("member");
         assertThat(body.get("tags").get(0).asText()).isEqualTo("sdk");
         assertThat(body.get("time_to_live_in_seconds").asDouble()).isEqualTo(120.0);
-        assertThat(body.has("expiration_date")).isFalse();
+        assertThat(OffsetDateTime.parse(body.get("expiration_date").asText()))
+                .isEqualTo(OffsetDateTime.parse("2027-01-02T03:04:05Z"));
         assertThat(response.getApiKeyId()).contains("id-1");
     }
 
@@ -98,21 +102,39 @@ class CreateKeyAndNvidiaWireTest {
     @Test
     void nvidiaProviderSerializesAndRoundTrips() throws Exception {
         ThinkSettingsV1Provider provider = ThinkSettingsV1Provider.nvidia(Nvidia.builder()
-                .model("nemotron")
+                .model("nvidia/nemotron-3.5-lightning-30b-a3b")
                 .temperature(0.5)
                 .reasoningMode(NvidiaReasoningMode.LOW)
                 .build());
 
         JsonNode json = MAPPER.readTree(MAPPER.writeValueAsString(provider));
         assertThat(json.get("type").asText()).isEqualTo("nvidia");
-        assertThat(json.get("model").asText()).isEqualTo("nemotron");
+        assertThat(json.get("model").asText()).isEqualTo("nvidia/nemotron-3.5-lightning-30b-a3b");
         assertThat(json.get("temperature").asDouble()).isEqualTo(0.5);
         assertThat(json.get("reasoning_mode").asText()).isEqualTo("low");
 
         ThinkSettingsV1Provider parsed = MAPPER.readValue(json.toString(), ThinkSettingsV1Provider.class);
         assertThat(parsed.isNvidia()).isTrue();
-        assertThat(parsed.getNvidia().get().getModel()).isEqualTo("nemotron");
+        assertThat(parsed.getNvidia().get().getModel()).isEqualTo("nvidia/nemotron-3.5-lightning-30b-a3b");
         assertThat(parsed.getNvidia().get().getReasoningMode()).contains(NvidiaReasoningMode.LOW);
         assertThat(parsed).isEqualTo(provider);
+    }
+
+    @Test
+    void nvidiaProviderRoundTripsInsideThinkSettings() throws Exception {
+        ThinkSettingsV1 think = ThinkSettingsV1.builder()
+                .provider(ThinkSettingsV1Provider.nvidia(Nvidia.builder()
+                        .model("nvidia/nemotron-3.5-lightning-30b-a3b")
+                        .build()))
+                .prompt("You are a helpful assistant.")
+                .build();
+
+        JsonNode json = MAPPER.readTree(MAPPER.writeValueAsString(think));
+        assertThat(json.get("provider").get("type").asText()).isEqualTo("nvidia");
+        assertThat(json.get("prompt").asText()).isEqualTo("You are a helpful assistant.");
+
+        ThinkSettingsV1 parsed = MAPPER.readValue(json.toString(), ThinkSettingsV1.class);
+        assertThat(parsed.getProvider().isNvidia()).isTrue();
+        assertThat(parsed).isEqualTo(think);
     }
 }
