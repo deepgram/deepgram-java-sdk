@@ -34,7 +34,7 @@ dependencies {
 | `CreateKeyV1Request.of(Object)` | `CreateKeyV1Request.builder()...build()` |
 | `CreateKeyV1Request.get()` and `visit(...)` | Removed; use the typed getters such as `getComment()` and `getScopes()` |
 
-`comment` and `scopes` are required by the API. `tags`, `expirationDate`, and `timeToLiveInSeconds` are optional, and a key can be created with neither an expiry nor a time to live.
+`comment` and `scopes` are required by the API. `tags`, `expirationDate`, and `timeToLiveInSeconds` are optional in the SDK. The published API spec lists one of `expirationDate` or `timeToLiveInSeconds` as required, but the live API currently accepts a key with neither. Set one of them if you want your code to match the spec.
 
 The builder only forces `comment`. If you skip `scopes`, it sends `"scopes": []`, and the API rejects that with HTTP 400 (`BadRequestError`). Always add at least one scope.
 
