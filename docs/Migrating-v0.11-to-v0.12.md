@@ -34,7 +34,9 @@ dependencies {
 | `CreateKeyV1Request.of(Object)` | `CreateKeyV1Request.builder()...build()` |
 | `CreateKeyV1Request.get()` and `visit(...)` | Removed; use the typed getters such as `getComment()` and `getScopes()` |
 
-`comment` is required and is the first builder stage. `scopes`, `tags`, `expirationDate`, and `timeToLiveInSeconds` are optional.
+`comment` and `scopes` are required by the API. `tags`, `expirationDate`, and `timeToLiveInSeconds` are optional, and a key can be created with neither an expiry nor a time to live.
+
+The builder only forces `comment`. If you skip `scopes`, it sends `"scopes": []`, and the API rejects that with HTTP 400 (`BadRequestError`). Always add at least one scope.
 
 **v0.11**
 
@@ -71,3 +73,10 @@ To set an expiry, use `.expirationDate(OffsetDateTime)` or `.timeToLiveInSeconds
 Agent Think settings now accept an Nvidia provider through `ThinkSettingsV1Provider.nvidia(Nvidia)`. This is additive and needs no code changes.
 
 If you implement `ThinkSettingsV1Provider.Visitor`, you do not need to add `visitNvidia`. It is a default method that routes to `_visitUnknown`, the same as `visitDeepgram`, so existing implementations keep compiling. Override it to handle the new provider.
+
+## Documentation corrections
+
+These Javadoc changes come from API spec wording fixes. They do not change SDK code.
+
+- `AgentV1UpdatePrompt.prompt` now says the text is appended to the current system prompt. The previous wording said it was the new system prompt.
+- `ThinkSettingsV1.endpoint` now says to omit it for the `deepgram` provider. A `deepgram` provider with an endpoint is rejected with `INVALID_SETTINGS`. It stays optional for the managed LLM providers and required for `aws_bedrock`.
