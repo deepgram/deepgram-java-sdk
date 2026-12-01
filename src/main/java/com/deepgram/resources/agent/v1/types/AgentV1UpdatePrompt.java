@@ -37,7 +37,7 @@ public final class AgentV1UpdatePrompt {
     }
 
     /**
-     * @return The new system prompt to be used by the agent
+     * @return Text appended to the current system prompt
      */
     @JsonProperty("prompt")
     public String getPrompt() {
@@ -75,7 +75,7 @@ public final class AgentV1UpdatePrompt {
 
     public interface PromptStage {
         /**
-         * <p>The new system prompt to be used by the agent</p>
+         * <p>Text appended to the current system prompt</p>
          */
         _FinalStage prompt(@NotNull String prompt);
 
@@ -106,7 +106,7 @@ public final class AgentV1UpdatePrompt {
         }
 
         /**
-         * <p>The new system prompt to be used by the agent</p>
+         * <p>Text appended to the current system prompt</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
