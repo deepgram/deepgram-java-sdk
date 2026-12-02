@@ -28,20 +28,22 @@ dependencies {
 
 `CreateKeyV1Request` was an untyped union that wrapped a plain `Object`, usually a `Map`. It is now a typed request class with a builder, and it moved to the `keys.requests` package. The `keys().create(projectId, request)` method names are unchanged, but the `request` parameter is now the new class, so existing callers do not compile until they migrate.
 
+**Always add at least one scope.** The builder only forces `comment`, so a request with no `scopes` sends `"scopes": []`, and the API rejects it with HTTP 400 (`BadRequestError`).
+
 | Old | New |
 | --- | --- |
 | `com.deepgram.types.CreateKeyV1Request` | `com.deepgram.resources.manage.v1.projects.keys.requests.CreateKeyV1Request` |
 | `CreateKeyV1Request.of(Object)` | `CreateKeyV1Request.builder()...build()` |
-| `CreateKeyV1Request.get()` and `visit(...)` | Removed; use the typed getters such as `getComment()` and `getScopes()` |
+| `CreateKeyV1Request.get()`, `visit(...)` and the `CreateKeyV1Request.Visitor` interface | Removed; use the typed getters such as `getComment()` and `getScopes()` |
 
 `comment` and `scopes` are required by the API. `tags`, `expirationDate`, and `timeToLiveInSeconds` are optional in the SDK. The published API spec lists one of `expirationDate` or `timeToLiveInSeconds` as required, but the live API currently accepts a key with neither. Set one of them if you want your code to match the spec.
-
-The builder only forces `comment`. If you skip `scopes`, it sends `"scopes": []`, and the API rejects that with HTTP 400 (`BadRequestError`). Always add at least one scope.
 
 **v0.11**
 
 ```java
 import com.deepgram.types.CreateKeyV1Request;
+import java.util.List;
+import java.util.Map;
 
 client.manage().v1().projects().keys().create(
     projectId,
