@@ -73,7 +73,8 @@ src/main/java/com/deepgram/resources/listen/v1/media/requests/MediaTranscribeReq
 src/main/java/com/deepgram/resources/agent/v1/types/AgentV1ConversationText.java
 
 # Fern now generates the distinct Deepgram Think provider and model types. Keep the union frozen only to preserve the
-# default Visitor method for source and binary compatibility with callers compiled before the Deepgram provider existed.
+# default Visitor methods (visitDeepgram and visitNvidia) for source and binary compatibility with callers compiled
+# before those providers existed.
 src/main/java/com/deepgram/types/ThinkSettingsV1Provider.java
 
 # Retains the previous public PhoneLLM constant spelling after Fern removed the underscore before 2.

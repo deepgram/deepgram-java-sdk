@@ -46,6 +46,10 @@ public final class ThinkSettingsV1Provider {
         return new ThinkSettingsV1Provider(new GroqValue(value));
     }
 
+    public static ThinkSettingsV1Provider nvidia(Nvidia value) {
+        return new ThinkSettingsV1Provider(new NvidiaValue(value));
+    }
+
     public static ThinkSettingsV1Provider deepgram(DeepgramThinkProvider value) {
         return new ThinkSettingsV1Provider(new DeepgramValue(value));
     }
@@ -68,6 +72,10 @@ public final class ThinkSettingsV1Provider {
 
     public boolean isGroq() {
         return value instanceof GroqValue;
+    }
+
+    public boolean isNvidia() {
+        return value instanceof NvidiaValue;
     }
 
     public boolean isDeepgram() {
@@ -109,6 +117,13 @@ public final class ThinkSettingsV1Provider {
     public Optional<Groq> getGroq() {
         if (isGroq()) {
             return Optional.of(((GroqValue) value).value);
+        }
+        return Optional.empty();
+    }
+
+    public Optional<Nvidia> getNvidia() {
+        if (isNvidia()) {
+            return Optional.of(((NvidiaValue) value).value);
         }
         return Optional.empty();
     }
@@ -159,6 +174,10 @@ public final class ThinkSettingsV1Provider {
 
         T visitGroq(Groq groq);
 
+        default T visitNvidia(Nvidia nvidia) {
+            return _visitUnknown(nvidia);
+        }
+
         default T visitDeepgram(DeepgramThinkProvider deepgram) {
             return _visitUnknown(deepgram);
         }
@@ -173,6 +192,7 @@ public final class ThinkSettingsV1Provider {
         @JsonSubTypes.Type(AnthropicValue.class),
         @JsonSubTypes.Type(GoogleValue.class),
         @JsonSubTypes.Type(GroqValue.class),
+        @JsonSubTypes.Type(NvidiaValue.class),
         @JsonSubTypes.Type(DeepgramValue.class)
     })
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -366,6 +386,46 @@ public final class ThinkSettingsV1Provider {
         }
 
         private boolean equalTo(GroqValue other) {
+            return value.equals(other.value);
+        }
+
+        @java.lang.Override
+        public int hashCode() {
+            return Objects.hash(this.value);
+        }
+
+        @java.lang.Override
+        public String toString() {
+            return "ThinkSettingsV1Provider{" + "value: " + value + "}";
+        }
+    }
+
+    @JsonTypeName("nvidia")
+    @JsonIgnoreProperties("type")
+    private static final class NvidiaValue implements Value {
+        @JsonUnwrapped
+        @JsonIgnoreProperties(value = "type", allowSetters = true)
+        private Nvidia value;
+
+        @JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
+        private NvidiaValue() {}
+
+        private NvidiaValue(Nvidia value) {
+            this.value = value;
+        }
+
+        @java.lang.Override
+        public <T> T visit(Visitor<T> visitor) {
+            return visitor.visitNvidia(value);
+        }
+
+        @java.lang.Override
+        public boolean equals(Object other) {
+            if (this == other) return true;
+            return other instanceof NvidiaValue && equalTo((NvidiaValue) other);
+        }
+
+        private boolean equalTo(NvidiaValue other) {
             return value.equals(other.value);
         }
 

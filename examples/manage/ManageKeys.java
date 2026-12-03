@@ -63,11 +63,12 @@ public class ManageKeys {
             }
 
             // Note: Creating a key requires careful consideration.
-            // Uncomment the following to create a new key:
+            // Uncomment the following to create a new key (also import
+            // com.deepgram.resources.manage.v1.projects.keys.requests.CreateKeyV1Request):
             //
-            // CreateKeysRequest createRequest = CreateKeysRequest.builder()
-            //         .body(Map.of("comment", "SDK Example Key",
-            //                      "scopes", List.of("member")))
+            // CreateKeyV1Request createRequest = CreateKeyV1Request.builder()
+            //         .comment("SDK Example Key")
+            //         .addScopes("member") // at least one scope is required
             //         .build();
             //
             // CreateKeyV1Response createResponse =

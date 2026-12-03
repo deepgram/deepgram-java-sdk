@@ -55,7 +55,7 @@ public final class ThinkSettingsV1 {
     }
 
     /**
-     * @return Optional for non-Deepgram LLM providers. When present, must include url field and headers object
+     * @return Omit for deepgram: a deepgram provider with an endpoint is rejected with INVALID_SETTINGS. Optional for open_ai, anthropic, google, groq, and nvidia, where Deepgram provides managed LLMs. Required for aws_bedrock. When present, must include url; headers is optional
      */
     @JsonProperty("endpoint")
     public Optional<ThinkSettingsV1Endpoint> getEndpoint() {
@@ -127,7 +127,7 @@ public final class ThinkSettingsV1 {
         _FinalStage additionalProperties(Map<String, Object> additionalProperties);
 
         /**
-         * <p>Optional for non-Deepgram LLM providers. When present, must include url field and headers object</p>
+         * <p>Omit for deepgram: a deepgram provider with an endpoint is rejected with INVALID_SETTINGS. Optional for open_ai, anthropic, google, groq, and nvidia, where Deepgram provides managed LLMs. Required for aws_bedrock. When present, must include url; headers is optional</p>
          */
         _FinalStage endpoint(Optional<ThinkSettingsV1Endpoint> endpoint);
 
@@ -230,7 +230,7 @@ public final class ThinkSettingsV1 {
         }
 
         /**
-         * <p>Optional for non-Deepgram LLM providers. When present, must include url field and headers object</p>
+         * <p>Omit for deepgram: a deepgram provider with an endpoint is rejected with INVALID_SETTINGS. Optional for open_ai, anthropic, google, groq, and nvidia, where Deepgram provides managed LLMs. Required for aws_bedrock. When present, must include url; headers is optional</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -240,7 +240,7 @@ public final class ThinkSettingsV1 {
         }
 
         /**
-         * <p>Optional for non-Deepgram LLM providers. When present, must include url field and headers object</p>
+         * <p>Omit for deepgram: a deepgram provider with an endpoint is rejected with INVALID_SETTINGS. Optional for open_ai, anthropic, google, groq, and nvidia, where Deepgram provides managed LLMs. Required for aws_bedrock. When present, must include url; headers is optional</p>
          */
         @java.lang.Override
         @JsonSetter(value = "endpoint", nulls = Nulls.SKIP)

@@ -5,8 +5,8 @@ package com.deepgram.resources.manage.v1.projects.keys;
 
 import com.deepgram.core.ClientOptions;
 import com.deepgram.core.RequestOptions;
+import com.deepgram.resources.manage.v1.projects.keys.requests.CreateKeyV1Request;
 import com.deepgram.resources.manage.v1.projects.keys.requests.KeysListRequest;
-import com.deepgram.types.CreateKeyV1Request;
 import com.deepgram.types.CreateKeyV1Response;
 import com.deepgram.types.DeleteProjectKeyV1Response;
 import com.deepgram.types.GetProjectKeyV1Response;
