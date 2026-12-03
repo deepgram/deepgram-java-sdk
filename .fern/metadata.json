@@ -15,5 +15,5 @@
   "originGitCommit": "a70c45e45ad40df616f6103f8bd5e54fee0bff2a",
   "originGitCommitIsDirty": true,
   "invokedBy": "manual",
-  "sdkVersion": "0.11.5"
+  "sdkVersion": "0.12.0"
 }
