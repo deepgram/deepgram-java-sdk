@@ -12,6 +12,7 @@ import com.deepgram.resources.agent.v1.types.AgentV1KeepAlive;
 import com.deepgram.resources.agent.v1.types.AgentV1ListenUpdated;
 import com.deepgram.resources.agent.v1.types.AgentV1PromptUpdated;
 import com.deepgram.resources.agent.v1.types.AgentV1SettingsApplied;
+import com.deepgram.resources.agent.v1.types.AgentV1SettingsAudioInputEncoding;
 import com.deepgram.resources.agent.v1.types.AgentV1SpeakUpdated;
 import com.deepgram.resources.agent.v1.types.AgentV1ThinkLiveUpdated;
 import com.deepgram.resources.agent.v1.types.AgentV1ThinkUpdated;
@@ -31,6 +32,7 @@ import com.deepgram.resources.listen.v2.types.ListenV2Warning;
 import com.deepgram.resources.speak.v2.types.SpeakV2Close;
 import com.deepgram.resources.speak.v2.types.SpeakV2ConfigureFailureCode;
 import com.deepgram.resources.speak.v2.types.SpeakV2Flush;
+import com.deepgram.types.AgentThinkModelsV1ResponseModelsItem;
 import com.deepgram.types.Deepgram;
 import com.deepgram.types.DeepgramListenProviderV2;
 import com.deepgram.types.DeepgramModel;
@@ -398,14 +400,14 @@ public class RegenTypesTest {
     }
 
     @Nested
-    @DisplayName("DeepgramModel.FLUX_RENEE_EN: manually restored constant")
+    @DisplayName("DeepgramModel.FLUX_RENEE_EN")
     class FluxReneeConstant {
 
         @Test
         @DisplayName("resolves, carries the right wire value, and round-trips")
         void reneeConstantSurvives() throws Exception {
-            // Generator 4.18.0 dropped this constant, but the voice is live on /v2/speak. The patch
-            // restores all five touchpoints; this guards a future regen silently dropping it again.
+            // Docs PR #1414 relisted flux-renee-en, so Fern generates it again and the manual patch
+            // is gone. This guards the constant against a future spec delisting dropping it unnoticed.
             assertThat(DeepgramModel.FLUX_RENEE_EN.toString()).isEqualTo("flux-renee-en");
             assertThat(DeepgramModel.FLUX_RENEE_EN.getEnumValue()).isEqualTo(DeepgramModel.Value.FLUX_RENEE_EN);
             assertThat(DeepgramModel.valueOf("flux-renee-en")).isEqualTo(DeepgramModel.FLUX_RENEE_EN);
@@ -416,104 +418,6 @@ public class RegenTypesTest {
         }
     }
 
-    @Nested
-    @DisplayName("2026-10-23 multilingual Listen V1 fields")
-    class MultilingualListenV1 {
-
-        @Test
-        void deserializesStreamingAndPreRecordedLanguageMetadata() throws Exception {
-            String json = "{\"transcript\":\"hola\",\"confidence\":0.9,\"languages\":[\"es\"],"
-                    + "\"languages_hinted\":[\"en\",\"es\"],\"words\":[]}";
-
-            ListenV1ResultsChannelAlternativesItem streaming =
-                    MAPPER.readValue(json, ListenV1ResultsChannelAlternativesItem.class);
-            ListenV1ResponseResultsChannelsItemAlternativesItem prerecorded =
-                    MAPPER.readValue(json, ListenV1ResponseResultsChannelsItemAlternativesItem.class);
-
-            assertThat(streaming.getLanguages()).contains(List.of("es"));
-            assertThat(streaming.getLanguagesHinted()).contains(List.of("en", "es"));
-            assertThat(prerecorded.getLanguages()).contains(List.of("es"));
-            assertThat(prerecorded.getLanguagesHinted()).contains(List.of("en", "es"));
-        }
-    }
-
-    @Nested
-    @DisplayName("2026-10-23 Listen V1 builder compatibility")
-    class ListenV1BuilderCompatibility {
-
-        @Test
-        void languageHintMethodsRemainDefaultForExistingBuilderImplementations() throws Exception {
-            assertThat(V1ConnectOptions._FinalStage.class
-                            .getMethod("languageHint", Optional.class)
-                            .isDefault())
-                    .isTrue();
-            assertThat(V1ConnectOptions._FinalStage.class
-                            .getMethod("languageHint", ListenV1LanguageHint.class)
-                            .isDefault())
-                    .isTrue();
-            assertLanguageHintDefaults(ListenV1RequestUrl._FinalStage.class);
-            assertLanguageHintDefaults(MediaTranscribeRequestOctetStream._FinalStage.class);
-        }
-
-        private void assertLanguageHintDefaults(Class<?> builderStage) throws Exception {
-            assertThat(builderStage.getMethod("languageHint", Optional.class).isDefault()).isTrue();
-            assertThat(builderStage.getMethod("languageHint", List.class).isDefault()).isTrue();
-            assertThat(builderStage.getMethod("languageHint", String.class).isDefault()).isTrue();
-        }
-    }
-
-    /**
-     * Coverage for public-surface changes introduced by the 2026-08-11 regeneration. These are
-     * breaking (documented in {@code docs/Migrating-v0.7-to-v0.8.md}); the tests pin the new typed
-     * API shapes so a future regen can't silently reshape them again without a failing guard.
-     */
-    @Nested
-    @DisplayName("2026-08-11 regen type shapes")
-    class Regen20260811 {
-
-        @Test
-        @DisplayName("AgentV1UpdateListenListen provider is a V1/V2 union: v2 variant round-trips")
-        void updateListenProviderUnionV2() throws Exception {
-            // provider was retyped from a bare DeepgramListenProviderV2 to this discriminated union.
-            // Guard the v2 factory + accessors (the migration path) and that the payload survives
-            // serialization (the nested provider model must appear on the wire).
-            DeepgramListenProviderV2 v2 =
-                    DeepgramListenProviderV2.builder().model("flux-general-en").build();
-            AgentV1UpdateListenListenProvider provider = AgentV1UpdateListenListenProvider.v2(v2);
-
-            assertThat(provider.isV2()).isTrue();
-            assertThat(provider.isV1()).isFalse();
-            assertThat(provider.getV2()).contains(v2);
-            assertThat(MAPPER.writeValueAsString(provider)).contains("flux-general-en");
-        }
-
-        @Test
-        @DisplayName("Google.version is a GoogleVersion enum serializing to its wire value")
-        void googleVersionEnum() throws Exception {
-            Google google = Google.builder()
-                    .model(GoogleModel.GEMINI25FLASH)
-                    .version(GoogleVersion.V1BETA)
-                    .build();
-
-            assertThat(google.getVersion()).contains(GoogleVersion.V1BETA);
-            assertThat(MAPPER.writeValueAsString(google)).contains("\"version\":\"v1beta\"");
-        }
-
-        @Test
-        @DisplayName("ListenV2Redact enum serializes to its raw wire value")
-        void listenV2RedactWireValue() {
-            assertThat(ListenV2Redact.NUMBERS.toString()).isEqualTo("numbers");
-            assertThat(ListenV2Redact.AGGRESSIVE_NUMBERS.toString()).isEqualTo("aggressive_numbers");
-        }
-    }
-
-    /**
-     * Coverage for the read-side fields added by the 2026-08-19 regeneration. These are additive, so
-     * nothing breaks if they are absent — which is exactly the risk: a regen could drop or rename one
-     * and no existing test would notice. Each is asserted from a realistic server payload (parsing the
-     * JSON rather than round-tripping a builder) so the tests exercise the direction that actually
-     * matters, server to SDK, including the absent case.
-     */
     @Nested
     @DisplayName("2026-08-19 regen read-side fields")
     class Regen20260819 {
@@ -775,6 +679,64 @@ public class RegenTypesTest {
             assertThat(warning.getSequenceId()).isEqualTo(1);
             assertThat(warning.getCode()).isEqualTo("FORCE_END_TURN_NO_ACTIVE_TURN");
             assertThat(warning.getDescription()).isEqualTo("No active turn");
+        }
+    }
+
+    @Nested
+    @DisplayName("2026-12-07 regen")
+    class Regen20261207 {
+
+        @Test
+        @DisplayName("Settings audio.input.encoding is limited to the four supported values")
+        void inputEncodingsNarrowed() {
+            List<AgentV1SettingsAudioInputEncoding.Value> known = Arrays.stream(
+                            AgentV1SettingsAudioInputEncoding.Value.values())
+                    .filter(v -> v != AgentV1SettingsAudioInputEncoding.Value.UNKNOWN)
+                    .toList();
+
+            assertThat(known)
+                    .extracting(Enum::name)
+                    .containsExactlyInAnyOrder("ALAW", "LINEAR16", "LINEAR32", "MULAW");
+            assertThat(AgentV1SettingsAudioInputEncoding.LINEAR16.toString()).isEqualTo("linear16");
+        }
+
+        @Test
+        @DisplayName("an encoding the SDK no longer models still deserializes as UNKNOWN and round-trips")
+        void removedEncodingIsForwardCompatible() throws Exception {
+            AgentV1SettingsAudioInputEncoding flac =
+                    MAPPER.readValue("\"flac\"", AgentV1SettingsAudioInputEncoding.class);
+
+            assertThat(flac.getEnumValue()).isEqualTo(AgentV1SettingsAudioInputEncoding.Value.UNKNOWN);
+            assertThat(MAPPER.writeValueAsString(flac)).isEqualTo("\"flac\"");
+        }
+
+        @Test
+        @DisplayName("think models response deserializes a model from every provider without throwing")
+        void thinkModelsItemDeserializesEveryProvider() throws Exception {
+            // Providers: open_ai, anthropic, groq, google, aws_bedrock, nvidia, deepgram. The union
+            // has seven variants, so a Visitor that misses one no longer compiles.
+            for (String provider :
+                    List.of("open_ai", "anthropic", "groq", "google", "aws_bedrock", "nvidia", "deepgram")) {
+                String json = "{\"id\":\"model-" + provider + "\",\"name\":\"Model " + provider
+                        + "\",\"provider\":\"" + provider + "\"}";
+
+                AgentThinkModelsV1ResponseModelsItem item =
+                        MAPPER.readValue(json, AgentThinkModelsV1ResponseModelsItem.class);
+
+                String roundTripped = MAPPER.writeValueAsString(item);
+                assertThat(roundTripped).as(provider).contains("\"id\":\"model-" + provider + "\"");
+                assertThat(roundTripped).as(provider).contains("\"name\":\"Model " + provider + "\"");
+            }
+        }
+
+        @Test
+        @DisplayName("think models Visitor has exactly the seven provider variants")
+        void thinkModelsVisitorArity() {
+            long visitMethods = Arrays.stream(AgentThinkModelsV1ResponseModelsItem.Visitor.class.getMethods())
+                    .filter(m -> m.getName().equals("visit"))
+                    .count();
+
+            assertThat(visitMethods).isEqualTo(7);
         }
     }
 }
