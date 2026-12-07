@@ -10,35 +10,14 @@ public final class AgentV1SettingsAudioInputEncoding {
     public static final AgentV1SettingsAudioInputEncoding MULAW =
             new AgentV1SettingsAudioInputEncoding(Value.MULAW, "mulaw");
 
-    public static final AgentV1SettingsAudioInputEncoding AMR_WB =
-            new AgentV1SettingsAudioInputEncoding(Value.AMR_WB, "amr-wb");
-
     public static final AgentV1SettingsAudioInputEncoding LINEAR32 =
             new AgentV1SettingsAudioInputEncoding(Value.LINEAR32, "linear32");
-
-    public static final AgentV1SettingsAudioInputEncoding FLAC =
-            new AgentV1SettingsAudioInputEncoding(Value.FLAC, "flac");
-
-    public static final AgentV1SettingsAudioInputEncoding OGG_OPUS =
-            new AgentV1SettingsAudioInputEncoding(Value.OGG_OPUS, "ogg-opus");
-
-    public static final AgentV1SettingsAudioInputEncoding SPEEX =
-            new AgentV1SettingsAudioInputEncoding(Value.SPEEX, "speex");
 
     public static final AgentV1SettingsAudioInputEncoding LINEAR16 =
             new AgentV1SettingsAudioInputEncoding(Value.LINEAR16, "linear16");
 
-    public static final AgentV1SettingsAudioInputEncoding OPUS =
-            new AgentV1SettingsAudioInputEncoding(Value.OPUS, "opus");
-
     public static final AgentV1SettingsAudioInputEncoding ALAW =
             new AgentV1SettingsAudioInputEncoding(Value.ALAW, "alaw");
-
-    public static final AgentV1SettingsAudioInputEncoding AMR_NB =
-            new AgentV1SettingsAudioInputEncoding(Value.AMR_NB, "amr-nb");
-
-    public static final AgentV1SettingsAudioInputEncoding G729 =
-            new AgentV1SettingsAudioInputEncoding(Value.G729, "g729");
 
     private final Value value;
 
@@ -75,26 +54,12 @@ public final class AgentV1SettingsAudioInputEncoding {
         switch (value) {
             case MULAW:
                 return visitor.visitMulaw();
-            case AMR_WB:
-                return visitor.visitAmrWb();
             case LINEAR32:
                 return visitor.visitLinear32();
-            case FLAC:
-                return visitor.visitFlac();
-            case OGG_OPUS:
-                return visitor.visitOggOpus();
-            case SPEEX:
-                return visitor.visitSpeex();
             case LINEAR16:
                 return visitor.visitLinear16();
-            case OPUS:
-                return visitor.visitOpus();
             case ALAW:
                 return visitor.visitAlaw();
-            case AMR_NB:
-                return visitor.visitAmrNb();
-            case G729:
-                return visitor.visitG729();
             case UNKNOWN:
             default:
                 return visitor.visitUnknown(string);
@@ -106,26 +71,12 @@ public final class AgentV1SettingsAudioInputEncoding {
         switch (value) {
             case "mulaw":
                 return MULAW;
-            case "amr-wb":
-                return AMR_WB;
             case "linear32":
                 return LINEAR32;
-            case "flac":
-                return FLAC;
-            case "ogg-opus":
-                return OGG_OPUS;
-            case "speex":
-                return SPEEX;
             case "linear16":
                 return LINEAR16;
-            case "opus":
-                return OPUS;
             case "alaw":
                 return ALAW;
-            case "amr-nb":
-                return AMR_NB;
-            case "g729":
-                return G729;
             default:
                 return new AgentV1SettingsAudioInputEncoding(Value.UNKNOWN, value);
         }
@@ -136,23 +87,9 @@ public final class AgentV1SettingsAudioInputEncoding {
 
         LINEAR32,
 
-        FLAC,
-
         ALAW,
 
         MULAW,
-
-        AMR_NB,
-
-        AMR_WB,
-
-        OPUS,
-
-        OGG_OPUS,
-
-        SPEEX,
-
-        G729,
 
         UNKNOWN
     }
@@ -162,23 +99,9 @@ public final class AgentV1SettingsAudioInputEncoding {
 
         T visitLinear32();
 
-        T visitFlac();
-
         T visitAlaw();
 
         T visitMulaw();
-
-        T visitAmrNb();
-
-        T visitAmrWb();
-
-        T visitOpus();
-
-        T visitOggOpus();
-
-        T visitSpeex();
-
-        T visitG729();
 
         T visitUnknown(String unknownType);
     }

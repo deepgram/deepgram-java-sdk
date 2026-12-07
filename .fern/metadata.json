@@ -12,8 +12,8 @@
     "enable-wire-tests": true,
     "runtime-version": true
   },
-  "originGitCommit": "a70c45e45ad40df616f6103f8bd5e54fee0bff2a",
+  "originGitCommit": "26e419c59eb49a145998683115ac98e89e9d0b95",
   "originGitCommitIsDirty": true,
   "invokedBy": "manual",
-  "sdkVersion": "0.12.0"
+  "sdkVersion": "0.12.1"
 }

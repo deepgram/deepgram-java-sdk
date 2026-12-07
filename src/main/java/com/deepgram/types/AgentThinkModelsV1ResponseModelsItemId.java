@@ -19,23 +19,24 @@ import org.jetbrains.annotations.NotNull;
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = AgentThinkModelsV1ResponseModelsItemId.Builder.class)
 public final class AgentThinkModelsV1ResponseModelsItemId {
-    private final String id;
+    private final AgentThinkModelsV1ResponseModelsItemIdId id;
 
     private final String name;
 
     private final Map<String, Object> additionalProperties;
 
-    private AgentThinkModelsV1ResponseModelsItemId(String id, String name, Map<String, Object> additionalProperties) {
+    private AgentThinkModelsV1ResponseModelsItemId(
+            AgentThinkModelsV1ResponseModelsItemIdId id, String name, Map<String, Object> additionalProperties) {
         this.id = id;
         this.name = name;
         this.additionalProperties = additionalProperties;
     }
 
     /**
-     * @return The unique identifier of the AWS Bedrock model (any model string accepted for BYO LLMs)
+     * @return The unique identifier of the Deepgram model
      */
     @JsonProperty("id")
-    public String getId() {
+    public AgentThinkModelsV1ResponseModelsItemIdId getId() {
         return id;
     }
 
@@ -52,7 +53,7 @@ public final class AgentThinkModelsV1ResponseModelsItemId {
      */
     @JsonProperty("provider")
     public String getProvider() {
-        return "aws_bedrock";
+        return "deepgram";
     }
 
     @java.lang.Override
@@ -87,9 +88,9 @@ public final class AgentThinkModelsV1ResponseModelsItemId {
 
     public interface IdStage {
         /**
-         * <p>The unique identifier of the AWS Bedrock model (any model string accepted for BYO LLMs)</p>
+         * <p>The unique identifier of the Deepgram model</p>
          */
-        NameStage id(@NotNull String id);
+        NameStage id(@NotNull AgentThinkModelsV1ResponseModelsItemIdId id);
 
         Builder from(AgentThinkModelsV1ResponseModelsItemId other);
     }
@@ -111,7 +112,7 @@ public final class AgentThinkModelsV1ResponseModelsItemId {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder implements IdStage, NameStage, _FinalStage {
-        private String id;
+        private AgentThinkModelsV1ResponseModelsItemIdId id;
 
         private String name;
 
@@ -128,12 +129,12 @@ public final class AgentThinkModelsV1ResponseModelsItemId {
         }
 
         /**
-         * <p>The unique identifier of the AWS Bedrock model (any model string accepted for BYO LLMs)</p>
+         * <p>The unique identifier of the Deepgram model</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
         @JsonSetter("id")
-        public NameStage id(@NotNull String id) {
+        public NameStage id(@NotNull AgentThinkModelsV1ResponseModelsItemIdId id) {
             this.id = Objects.requireNonNull(id, "id must not be null");
             return this;
         }

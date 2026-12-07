@@ -41,6 +41,10 @@ public final class AgentThinkModelsV1ResponseModelsItem {
         } else if (this.type == 3) {
             return visitor.visit((AgentThinkModelsV1ResponseModelsItemThree) this.value);
         } else if (this.type == 4) {
+            return visitor.visit((AgentThinkModelsV1ResponseModelsItemFour) this.value);
+        } else if (this.type == 5) {
+            return visitor.visit((AgentThinkModelsV1ResponseModelsItemFive) this.value);
+        } else if (this.type == 6) {
             return visitor.visit((AgentThinkModelsV1ResponseModelsItemId) this.value);
         }
         throw new IllegalStateException("Failed to visit value. This should never happen.");
@@ -83,8 +87,16 @@ public final class AgentThinkModelsV1ResponseModelsItem {
         return new AgentThinkModelsV1ResponseModelsItem(value, 3);
     }
 
-    public static AgentThinkModelsV1ResponseModelsItem of(AgentThinkModelsV1ResponseModelsItemId value) {
+    public static AgentThinkModelsV1ResponseModelsItem of(AgentThinkModelsV1ResponseModelsItemFour value) {
         return new AgentThinkModelsV1ResponseModelsItem(value, 4);
+    }
+
+    public static AgentThinkModelsV1ResponseModelsItem of(AgentThinkModelsV1ResponseModelsItemFive value) {
+        return new AgentThinkModelsV1ResponseModelsItem(value, 5);
+    }
+
+    public static AgentThinkModelsV1ResponseModelsItem of(AgentThinkModelsV1ResponseModelsItemId value) {
+        return new AgentThinkModelsV1ResponseModelsItem(value, 6);
     }
 
     public interface Visitor<T> {
@@ -95,6 +107,10 @@ public final class AgentThinkModelsV1ResponseModelsItem {
         T visit(AgentThinkModelsV1ResponseModelsItemTwo value);
 
         T visit(AgentThinkModelsV1ResponseModelsItemThree value);
+
+        T visit(AgentThinkModelsV1ResponseModelsItemFour value);
+
+        T visit(AgentThinkModelsV1ResponseModelsItemFive value);
 
         T visit(AgentThinkModelsV1ResponseModelsItemId value);
     }
@@ -139,6 +155,24 @@ public final class AgentThinkModelsV1ResponseModelsItem {
                 try {
                     return of(ObjectMappers.JSON_MAPPER.convertValue(
                             value, AgentThinkModelsV1ResponseModelsItemThree.class));
+                } catch (RuntimeException e) {
+                }
+            }
+            if (value instanceof Map<?, ?>
+                    && ((Map<?, ?>) value).containsKey("id")
+                    && ((Map<?, ?>) value).containsKey("name")) {
+                try {
+                    return of(ObjectMappers.JSON_MAPPER.convertValue(
+                            value, AgentThinkModelsV1ResponseModelsItemFour.class));
+                } catch (RuntimeException e) {
+                }
+            }
+            if (value instanceof Map<?, ?>
+                    && ((Map<?, ?>) value).containsKey("id")
+                    && ((Map<?, ?>) value).containsKey("name")) {
+                try {
+                    return of(ObjectMappers.JSON_MAPPER.convertValue(
+                            value, AgentThinkModelsV1ResponseModelsItemFive.class));
                 } catch (RuntimeException e) {
                 }
             }
