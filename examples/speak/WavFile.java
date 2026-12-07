@@ -4,17 +4,24 @@ import java.io.RandomAccessFile;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 
-/** Writes streamed mono, signed 16-bit little-endian PCM to a WAV file. */
+/**
+ * Writes streamed mono, signed 16-bit little-endian PCM to a WAV file. If no audio was written, close() deletes the
+ * file instead of leaving a header-only WAV.
+ */
 final class WavFile implements Closeable {
     static final int BYTES_PER_SAMPLE = 2;
     private static final int HEADER_SIZE = 44;
 
+    private final String path;
     private final RandomAccessFile file;
     private final int sampleRate;
     private boolean closed;
 
     WavFile(String path, int sampleRate) throws IOException {
+        this.path = path;
         this.sampleRate = sampleRate;
         file = new RandomAccessFile(path, "rw");
         try {
@@ -42,6 +49,11 @@ final class WavFile implements Closeable {
         closed = true;
         try (RandomAccessFile output = file) {
             long dataSize = output.getFilePointer() - HEADER_SIZE;
+            if (dataSize == 0) {
+                output.close();
+                Files.deleteIfExists(Paths.get(path));
+                return;
+            }
             long riffSize = HEADER_SIZE - 8 + dataSize;
             if (dataSize % BYTES_PER_SAMPLE != 0 || riffSize > 0xFFFF_FFFFL) {
                 throw new IOException("PCM data size cannot be represented as a Linear16 WAV: " + dataSize);

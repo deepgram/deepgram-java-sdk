@@ -49,6 +49,7 @@ public class StreamingTts {
         AtomicInteger audioChunks = new AtomicInteger(0);
 
         int sampleRate = Integer.parseInt(SAMPLE_RATE.toString());
+        boolean failed = false;
         try (WavFile audioOutput = new WavFile(outputFile, sampleRate)) {
 
             // Register event handlers before connecting
@@ -122,14 +123,20 @@ public class StreamingTts {
                     SpeakV1Close.builder().type(SpeakV1CloseType.CLOSE).build());
 
             closeLatch.await(10, TimeUnit.SECONDS);
+            // Disconnect before the WAV closes so no late frame is written to a closed file.
+            wsClient.disconnect();
 
             System.out.printf("%nTotal audio chunks received: %d%n", audioChunks.get());
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());
             e.printStackTrace();
-            return;
+            failed = true;
         } finally {
             wsClient.disconnect();
+        }
+        if (failed || audioChunks.get() == 0) {
+            System.err.println("No audio saved: the run failed or received no audio.");
+            System.exit(1);
         }
         System.out.printf("Audio saved to %s%n", outputFile);
     }

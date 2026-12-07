@@ -91,6 +91,14 @@ dependencies {
     examplesImplementation 'com.deepgram:deepgram-sagemaker:0.1.2'
 }
 
+// WavFileExampleTest exercises the hand-written WavFile helper from examples/speak.
+[tasks.named('test'), tasks.named('unitTest')].each { t ->
+    t.configure {
+        dependsOn 'examplesClasses'
+        classpath += sourceSets.examples.output
+    }
+}
+
 // Compile all examples
 tasks.register('compileExamples') {
     dependsOn 'examplesClasses'
