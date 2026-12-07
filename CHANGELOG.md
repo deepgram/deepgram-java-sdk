@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.12.0](https://github.com/deepgram/deepgram-java-sdk/compare/v0.11.5...v0.12.0) (2026-12-03)
+
+
+### ⚠ BREAKING CHANGES
+
+* **regen:** `com.deepgram.types.CreateKeyV1Request` was removed and replaced by the typed `com.deepgram.resources.manage.v1.projects.keys.requests.CreateKeyV1Request`. Update the import and replace `CreateKeyV1Request.of(Map)` with `CreateKeyV1Request.builder().comment(...).addScopes(...).build()`. `scopes` is required by the API. See docs/Migrating-v0.11-to-v0.12.md.
+
+### Features
+
+* **regen:** typed create-key request and Nvidia Think provider ([#148](https://github.com/deepgram/deepgram-java-sdk/issues/148)) ([ac7162d](https://github.com/deepgram/deepgram-java-sdk/commit/ac7162dba9ea5efe601533b08187e974c51ee1d8))
+
 ## [0.11.5](https://github.com/deepgram/deepgram-java-sdk/compare/v0.11.4...v0.11.5) (2026-11-12)
 
 
