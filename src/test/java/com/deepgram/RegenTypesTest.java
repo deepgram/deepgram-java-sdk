@@ -58,6 +58,7 @@ import java.lang.reflect.Modifier;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -692,7 +693,7 @@ public class RegenTypesTest {
             List<AgentV1SettingsAudioInputEncoding.Value> known = Arrays.stream(
                             AgentV1SettingsAudioInputEncoding.Value.values())
                     .filter(v -> v != AgentV1SettingsAudioInputEncoding.Value.UNKNOWN)
-                    .toList();
+                    .collect(Collectors.toList());
 
             assertThat(known)
                     .extracting(Enum::name)
