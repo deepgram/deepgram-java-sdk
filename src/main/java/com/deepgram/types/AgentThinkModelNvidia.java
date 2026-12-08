@@ -17,22 +17,22 @@ import java.util.Objects;
 import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
-@JsonDeserialize(builder = AgentThinkModelsV1ResponseModelsItemFour.Builder.class)
-public final class AgentThinkModelsV1ResponseModelsItemFour {
+@JsonDeserialize(builder = AgentThinkModelNvidia.Builder.class)
+public final class AgentThinkModelNvidia {
     private final String id;
 
     private final String name;
 
     private final Map<String, Object> additionalProperties;
 
-    private AgentThinkModelsV1ResponseModelsItemFour(String id, String name, Map<String, Object> additionalProperties) {
+    private AgentThinkModelNvidia(String id, String name, Map<String, Object> additionalProperties) {
         this.id = id;
         this.name = name;
         this.additionalProperties = additionalProperties;
     }
 
     /**
-     * @return The unique identifier of the AWS Bedrock model (any model string accepted for BYO LLMs)
+     * @return The unique identifier of the NVIDIA model, for example nvidia/nemotron-3.5-lightning-30b-a3b
      */
     @JsonProperty("id")
     public String getId() {
@@ -47,19 +47,10 @@ public final class AgentThinkModelsV1ResponseModelsItemFour {
         return name;
     }
 
-    /**
-     * @return The provider of the model
-     */
-    @JsonProperty("provider")
-    public String getProvider() {
-        return "aws_bedrock";
-    }
-
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
-        return other instanceof AgentThinkModelsV1ResponseModelsItemFour
-                && equalTo((AgentThinkModelsV1ResponseModelsItemFour) other);
+        return other instanceof AgentThinkModelNvidia && equalTo((AgentThinkModelNvidia) other);
     }
 
     @JsonAnyGetter
@@ -67,7 +58,7 @@ public final class AgentThinkModelsV1ResponseModelsItemFour {
         return this.additionalProperties;
     }
 
-    private boolean equalTo(AgentThinkModelsV1ResponseModelsItemFour other) {
+    private boolean equalTo(AgentThinkModelNvidia other) {
         return id.equals(other.id) && name.equals(other.name);
     }
 
@@ -87,11 +78,11 @@ public final class AgentThinkModelsV1ResponseModelsItemFour {
 
     public interface IdStage {
         /**
-         * <p>The unique identifier of the AWS Bedrock model (any model string accepted for BYO LLMs)</p>
+         * <p>The unique identifier of the NVIDIA model, for example nvidia/nemotron-3.5-lightning-30b-a3b</p>
          */
         NameStage id(@NotNull String id);
 
-        Builder from(AgentThinkModelsV1ResponseModelsItemFour other);
+        Builder from(AgentThinkModelNvidia other);
     }
 
     public interface NameStage {
@@ -102,7 +93,7 @@ public final class AgentThinkModelsV1ResponseModelsItemFour {
     }
 
     public interface _FinalStage {
-        AgentThinkModelsV1ResponseModelsItemFour build();
+        AgentThinkModelNvidia build();
 
         _FinalStage additionalProperty(String key, Object value);
 
@@ -121,14 +112,14 @@ public final class AgentThinkModelsV1ResponseModelsItemFour {
         private Builder() {}
 
         @java.lang.Override
-        public Builder from(AgentThinkModelsV1ResponseModelsItemFour other) {
+        public Builder from(AgentThinkModelNvidia other) {
             id(other.getId());
             name(other.getName());
             return this;
         }
 
         /**
-         * <p>The unique identifier of the AWS Bedrock model (any model string accepted for BYO LLMs)</p>
+         * <p>The unique identifier of the NVIDIA model, for example nvidia/nemotron-3.5-lightning-30b-a3b</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -150,8 +141,8 @@ public final class AgentThinkModelsV1ResponseModelsItemFour {
         }
 
         @java.lang.Override
-        public AgentThinkModelsV1ResponseModelsItemFour build() {
-            return new AgentThinkModelsV1ResponseModelsItemFour(id, name, additionalProperties);
+        public AgentThinkModelNvidia build() {
+            return new AgentThinkModelNvidia(id, name, additionalProperties);
         }
 
         @java.lang.Override

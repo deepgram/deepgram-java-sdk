@@ -6,18 +6,18 @@ package com.deepgram.types;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
-public final class AgentThinkModelsV1ResponseModelsItemIdId {
-    public static final AgentThinkModelsV1ResponseModelsItemIdId THINK_FAST =
-            new AgentThinkModelsV1ResponseModelsItemIdId(Value.THINK_FAST, "think-fast");
+public final class AgentThinkModelDeepgramId {
+    public static final AgentThinkModelDeepgramId THINK_FAST =
+            new AgentThinkModelDeepgramId(Value.THINK_FAST, "think-fast");
 
-    public static final AgentThinkModelsV1ResponseModelsItemIdId PHONELLM_MINI_ALPHA2FP8 =
-            new AgentThinkModelsV1ResponseModelsItemIdId(Value.PHONELLM_MINI_ALPHA2FP8, "phonellm-mini-alpha-2-fp8");
+    public static final AgentThinkModelDeepgramId PHONELLM_MINI_ALPHA2FP8 =
+            new AgentThinkModelDeepgramId(Value.PHONELLM_MINI_ALPHA2FP8, "phonellm-mini-alpha-2-fp8");
 
     private final Value value;
 
     private final String string;
 
-    AgentThinkModelsV1ResponseModelsItemIdId(Value value, String string) {
+    AgentThinkModelDeepgramId(Value value, String string) {
         this.value = value;
         this.string = string;
     }
@@ -35,8 +35,8 @@ public final class AgentThinkModelsV1ResponseModelsItemIdId {
     @java.lang.Override
     public boolean equals(Object other) {
         return (this == other)
-                || (other instanceof AgentThinkModelsV1ResponseModelsItemIdId
-                        && this.string.equals(((AgentThinkModelsV1ResponseModelsItemIdId) other).string));
+                || (other instanceof AgentThinkModelDeepgramId
+                        && this.string.equals(((AgentThinkModelDeepgramId) other).string));
     }
 
     @java.lang.Override
@@ -57,14 +57,14 @@ public final class AgentThinkModelsV1ResponseModelsItemIdId {
     }
 
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
-    public static AgentThinkModelsV1ResponseModelsItemIdId valueOf(String value) {
+    public static AgentThinkModelDeepgramId valueOf(String value) {
         switch (value) {
             case "think-fast":
                 return THINK_FAST;
             case "phonellm-mini-alpha-2-fp8":
                 return PHONELLM_MINI_ALPHA2FP8;
             default:
-                return new AgentThinkModelsV1ResponseModelsItemIdId(Value.UNKNOWN, value);
+                return new AgentThinkModelDeepgramId(Value.UNKNOWN, value);
         }
     }
 

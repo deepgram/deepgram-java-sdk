@@ -17,27 +17,23 @@ import java.util.Objects;
 import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
-@JsonDeserialize(builder = AgentThinkModelsV1ResponseModelsItemOne.Builder.class)
-public final class AgentThinkModelsV1ResponseModelsItemOne {
-    private final AgentThinkModelsV1ResponseModelsItemOneId id;
-
+@JsonDeserialize(builder = AgentThinkModelGroq.Builder.class)
+public final class AgentThinkModelGroq {
     private final String name;
 
     private final Map<String, Object> additionalProperties;
 
-    private AgentThinkModelsV1ResponseModelsItemOne(
-            AgentThinkModelsV1ResponseModelsItemOneId id, String name, Map<String, Object> additionalProperties) {
-        this.id = id;
+    private AgentThinkModelGroq(String name, Map<String, Object> additionalProperties) {
         this.name = name;
         this.additionalProperties = additionalProperties;
     }
 
     /**
-     * @return The unique identifier of the Anthropic model
+     * @return The unique identifier of the Groq model
      */
     @JsonProperty("id")
-    public AgentThinkModelsV1ResponseModelsItemOneId getId() {
-        return id;
+    public String getId() {
+        return "openai/gpt-oss-20b";
     }
 
     /**
@@ -48,19 +44,10 @@ public final class AgentThinkModelsV1ResponseModelsItemOne {
         return name;
     }
 
-    /**
-     * @return The provider of the model
-     */
-    @JsonProperty("provider")
-    public String getProvider() {
-        return "anthropic";
-    }
-
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
-        return other instanceof AgentThinkModelsV1ResponseModelsItemOne
-                && equalTo((AgentThinkModelsV1ResponseModelsItemOne) other);
+        return other instanceof AgentThinkModelGroq && equalTo((AgentThinkModelGroq) other);
     }
 
     @JsonAnyGetter
@@ -68,13 +55,13 @@ public final class AgentThinkModelsV1ResponseModelsItemOne {
         return this.additionalProperties;
     }
 
-    private boolean equalTo(AgentThinkModelsV1ResponseModelsItemOne other) {
-        return id.equals(other.id) && name.equals(other.name);
+    private boolean equalTo(AgentThinkModelGroq other) {
+        return name.equals(other.name);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.id, this.name);
+        return Objects.hash(this.name);
     }
 
     @java.lang.Override
@@ -82,17 +69,8 @@ public final class AgentThinkModelsV1ResponseModelsItemOne {
         return ObjectMappers.stringify(this);
     }
 
-    public static IdStage builder() {
+    public static NameStage builder() {
         return new Builder();
-    }
-
-    public interface IdStage {
-        /**
-         * <p>The unique identifier of the Anthropic model</p>
-         */
-        NameStage id(@NotNull AgentThinkModelsV1ResponseModelsItemOneId id);
-
-        Builder from(AgentThinkModelsV1ResponseModelsItemOne other);
     }
 
     public interface NameStage {
@@ -100,10 +78,12 @@ public final class AgentThinkModelsV1ResponseModelsItemOne {
          * <p>The display name of the model</p>
          */
         _FinalStage name(@NotNull String name);
+
+        Builder from(AgentThinkModelGroq other);
     }
 
     public interface _FinalStage {
-        AgentThinkModelsV1ResponseModelsItemOne build();
+        AgentThinkModelGroq build();
 
         _FinalStage additionalProperty(String key, Object value);
 
@@ -111,9 +91,7 @@ public final class AgentThinkModelsV1ResponseModelsItemOne {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public static final class Builder implements IdStage, NameStage, _FinalStage {
-        private AgentThinkModelsV1ResponseModelsItemOneId id;
-
+    public static final class Builder implements NameStage, _FinalStage {
         private String name;
 
         @JsonAnySetter
@@ -122,20 +100,8 @@ public final class AgentThinkModelsV1ResponseModelsItemOne {
         private Builder() {}
 
         @java.lang.Override
-        public Builder from(AgentThinkModelsV1ResponseModelsItemOne other) {
-            id(other.getId());
+        public Builder from(AgentThinkModelGroq other) {
             name(other.getName());
-            return this;
-        }
-
-        /**
-         * <p>The unique identifier of the Anthropic model</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        @JsonSetter("id")
-        public NameStage id(@NotNull AgentThinkModelsV1ResponseModelsItemOneId id) {
-            this.id = Objects.requireNonNull(id, "id must not be null");
             return this;
         }
 
@@ -151,8 +117,8 @@ public final class AgentThinkModelsV1ResponseModelsItemOne {
         }
 
         @java.lang.Override
-        public AgentThinkModelsV1ResponseModelsItemOne build() {
-            return new AgentThinkModelsV1ResponseModelsItemOne(id, name, additionalProperties);
+        public AgentThinkModelGroq build() {
+            return new AgentThinkModelGroq(name, additionalProperties);
         }
 
         @java.lang.Override

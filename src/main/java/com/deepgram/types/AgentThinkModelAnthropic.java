@@ -17,25 +17,26 @@ import java.util.Objects;
 import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
-@JsonDeserialize(builder = AgentThinkModelsV1ResponseModelsItemFive.Builder.class)
-public final class AgentThinkModelsV1ResponseModelsItemFive {
-    private final String id;
+@JsonDeserialize(builder = AgentThinkModelAnthropic.Builder.class)
+public final class AgentThinkModelAnthropic {
+    private final AgentThinkModelAnthropicId id;
 
     private final String name;
 
     private final Map<String, Object> additionalProperties;
 
-    private AgentThinkModelsV1ResponseModelsItemFive(String id, String name, Map<String, Object> additionalProperties) {
+    private AgentThinkModelAnthropic(
+            AgentThinkModelAnthropicId id, String name, Map<String, Object> additionalProperties) {
         this.id = id;
         this.name = name;
         this.additionalProperties = additionalProperties;
     }
 
     /**
-     * @return The unique identifier of the NVIDIA model, for example nvidia/nemotron-3.5-lightning-30b-a3b
+     * @return The unique identifier of the Anthropic model
      */
     @JsonProperty("id")
-    public String getId() {
+    public AgentThinkModelAnthropicId getId() {
         return id;
     }
 
@@ -47,19 +48,10 @@ public final class AgentThinkModelsV1ResponseModelsItemFive {
         return name;
     }
 
-    /**
-     * @return The provider of the model
-     */
-    @JsonProperty("provider")
-    public String getProvider() {
-        return "nvidia";
-    }
-
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
-        return other instanceof AgentThinkModelsV1ResponseModelsItemFive
-                && equalTo((AgentThinkModelsV1ResponseModelsItemFive) other);
+        return other instanceof AgentThinkModelAnthropic && equalTo((AgentThinkModelAnthropic) other);
     }
 
     @JsonAnyGetter
@@ -67,7 +59,7 @@ public final class AgentThinkModelsV1ResponseModelsItemFive {
         return this.additionalProperties;
     }
 
-    private boolean equalTo(AgentThinkModelsV1ResponseModelsItemFive other) {
+    private boolean equalTo(AgentThinkModelAnthropic other) {
         return id.equals(other.id) && name.equals(other.name);
     }
 
@@ -87,11 +79,11 @@ public final class AgentThinkModelsV1ResponseModelsItemFive {
 
     public interface IdStage {
         /**
-         * <p>The unique identifier of the NVIDIA model, for example nvidia/nemotron-3.5-lightning-30b-a3b</p>
+         * <p>The unique identifier of the Anthropic model</p>
          */
-        NameStage id(@NotNull String id);
+        NameStage id(@NotNull AgentThinkModelAnthropicId id);
 
-        Builder from(AgentThinkModelsV1ResponseModelsItemFive other);
+        Builder from(AgentThinkModelAnthropic other);
     }
 
     public interface NameStage {
@@ -102,7 +94,7 @@ public final class AgentThinkModelsV1ResponseModelsItemFive {
     }
 
     public interface _FinalStage {
-        AgentThinkModelsV1ResponseModelsItemFive build();
+        AgentThinkModelAnthropic build();
 
         _FinalStage additionalProperty(String key, Object value);
 
@@ -111,7 +103,7 @@ public final class AgentThinkModelsV1ResponseModelsItemFive {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder implements IdStage, NameStage, _FinalStage {
-        private String id;
+        private AgentThinkModelAnthropicId id;
 
         private String name;
 
@@ -121,19 +113,19 @@ public final class AgentThinkModelsV1ResponseModelsItemFive {
         private Builder() {}
 
         @java.lang.Override
-        public Builder from(AgentThinkModelsV1ResponseModelsItemFive other) {
+        public Builder from(AgentThinkModelAnthropic other) {
             id(other.getId());
             name(other.getName());
             return this;
         }
 
         /**
-         * <p>The unique identifier of the NVIDIA model, for example nvidia/nemotron-3.5-lightning-30b-a3b</p>
+         * <p>The unique identifier of the Anthropic model</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
         @JsonSetter("id")
-        public NameStage id(@NotNull String id) {
+        public NameStage id(@NotNull AgentThinkModelAnthropicId id) {
             this.id = Objects.requireNonNull(id, "id must not be null");
             return this;
         }
@@ -150,8 +142,8 @@ public final class AgentThinkModelsV1ResponseModelsItemFive {
         }
 
         @java.lang.Override
-        public AgentThinkModelsV1ResponseModelsItemFive build() {
-            return new AgentThinkModelsV1ResponseModelsItemFive(id, name, additionalProperties);
+        public AgentThinkModelAnthropic build() {
+            return new AgentThinkModelAnthropic(id, name, additionalProperties);
         }
 
         @java.lang.Override

@@ -3,189 +3,513 @@
  */
 package com.deepgram.types;
 
-import com.deepgram.core.ObjectMappers;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.fasterxml.jackson.annotation.JsonTypeName;
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import com.fasterxml.jackson.annotation.JsonValue;
-import com.fasterxml.jackson.core.JsonParseException;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
-import java.io.IOException;
-import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
-@JsonDeserialize(using = AgentThinkModelsV1ResponseModelsItem.Deserializer.class)
 public final class AgentThinkModelsV1ResponseModelsItem {
-    private final Object value;
+    private final Value value;
 
-    private final int type;
-
-    private AgentThinkModelsV1ResponseModelsItem(Object value, int type) {
+    @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
+    private AgentThinkModelsV1ResponseModelsItem(Value value) {
         this.value = value;
-        this.type = type;
     }
 
-    @JsonValue
-    public Object get() {
-        return this.value;
-    }
-
-    @SuppressWarnings("unchecked")
     public <T> T visit(Visitor<T> visitor) {
-        if (this.type == 0) {
-            return visitor.visit((AgentThinkModelsV1ResponseModelsItemZero) this.value);
-        } else if (this.type == 1) {
-            return visitor.visit((AgentThinkModelsV1ResponseModelsItemOne) this.value);
-        } else if (this.type == 2) {
-            return visitor.visit((AgentThinkModelsV1ResponseModelsItemTwo) this.value);
-        } else if (this.type == 3) {
-            return visitor.visit((AgentThinkModelsV1ResponseModelsItemThree) this.value);
-        } else if (this.type == 4) {
-            return visitor.visit((AgentThinkModelsV1ResponseModelsItemFour) this.value);
-        } else if (this.type == 5) {
-            return visitor.visit((AgentThinkModelsV1ResponseModelsItemFive) this.value);
-        } else if (this.type == 6) {
-            return visitor.visit((AgentThinkModelsV1ResponseModelsItemId) this.value);
-        }
-        throw new IllegalStateException("Failed to visit value. This should never happen.");
+        return value.visit(visitor);
     }
 
-    @java.lang.Override
+    public static AgentThinkModelsV1ResponseModelsItem openAi(AgentThinkModelOpenAi value) {
+        return new AgentThinkModelsV1ResponseModelsItem(new OpenAiValue(value));
+    }
+
+    public static AgentThinkModelsV1ResponseModelsItem anthropic(AgentThinkModelAnthropic value) {
+        return new AgentThinkModelsV1ResponseModelsItem(new AnthropicValue(value));
+    }
+
+    public static AgentThinkModelsV1ResponseModelsItem google(AgentThinkModelGoogle value) {
+        return new AgentThinkModelsV1ResponseModelsItem(new GoogleValue(value));
+    }
+
+    public static AgentThinkModelsV1ResponseModelsItem groq(AgentThinkModelGroq value) {
+        return new AgentThinkModelsV1ResponseModelsItem(new GroqValue(value));
+    }
+
+    public static AgentThinkModelsV1ResponseModelsItem awsBedrock(AgentThinkModelAwsBedrock value) {
+        return new AgentThinkModelsV1ResponseModelsItem(new AwsBedrockValue(value));
+    }
+
+    public static AgentThinkModelsV1ResponseModelsItem nvidia(AgentThinkModelNvidia value) {
+        return new AgentThinkModelsV1ResponseModelsItem(new NvidiaValue(value));
+    }
+
+    public static AgentThinkModelsV1ResponseModelsItem deepgram(AgentThinkModelDeepgram value) {
+        return new AgentThinkModelsV1ResponseModelsItem(new DeepgramValue(value));
+    }
+
+    public boolean isOpenAi() {
+        return value instanceof OpenAiValue;
+    }
+
+    public boolean isAnthropic() {
+        return value instanceof AnthropicValue;
+    }
+
+    public boolean isGoogle() {
+        return value instanceof GoogleValue;
+    }
+
+    public boolean isGroq() {
+        return value instanceof GroqValue;
+    }
+
+    public boolean isAwsBedrock() {
+        return value instanceof AwsBedrockValue;
+    }
+
+    public boolean isNvidia() {
+        return value instanceof NvidiaValue;
+    }
+
+    public boolean isDeepgram() {
+        return value instanceof DeepgramValue;
+    }
+
+    public boolean _isUnknown() {
+        return value instanceof _UnknownValue;
+    }
+
+    public Optional<AgentThinkModelOpenAi> getOpenAi() {
+        if (isOpenAi()) {
+            return Optional.of(((OpenAiValue) value).value);
+        }
+        return Optional.empty();
+    }
+
+    public Optional<AgentThinkModelAnthropic> getAnthropic() {
+        if (isAnthropic()) {
+            return Optional.of(((AnthropicValue) value).value);
+        }
+        return Optional.empty();
+    }
+
+    public Optional<AgentThinkModelGoogle> getGoogle() {
+        if (isGoogle()) {
+            return Optional.of(((GoogleValue) value).value);
+        }
+        return Optional.empty();
+    }
+
+    public Optional<AgentThinkModelGroq> getGroq() {
+        if (isGroq()) {
+            return Optional.of(((GroqValue) value).value);
+        }
+        return Optional.empty();
+    }
+
+    public Optional<AgentThinkModelAwsBedrock> getAwsBedrock() {
+        if (isAwsBedrock()) {
+            return Optional.of(((AwsBedrockValue) value).value);
+        }
+        return Optional.empty();
+    }
+
+    public Optional<AgentThinkModelNvidia> getNvidia() {
+        if (isNvidia()) {
+            return Optional.of(((NvidiaValue) value).value);
+        }
+        return Optional.empty();
+    }
+
+    public Optional<AgentThinkModelDeepgram> getDeepgram() {
+        if (isDeepgram()) {
+            return Optional.of(((DeepgramValue) value).value);
+        }
+        return Optional.empty();
+    }
+
+    public Optional<Object> _getUnknown() {
+        if (_isUnknown()) {
+            return Optional.of(((_UnknownValue) value).value);
+        }
+        return Optional.empty();
+    }
+
+    @Override
     public boolean equals(Object other) {
         if (this == other) return true;
         return other instanceof AgentThinkModelsV1ResponseModelsItem
-                && equalTo((AgentThinkModelsV1ResponseModelsItem) other);
+                && value.equals(((AgentThinkModelsV1ResponseModelsItem) other).value);
     }
 
-    private boolean equalTo(AgentThinkModelsV1ResponseModelsItem other) {
-        return value.equals(other.value);
-    }
-
-    @java.lang.Override
+    @Override
     public int hashCode() {
-        return Objects.hash(this.value);
+        return Objects.hash(value);
     }
 
-    @java.lang.Override
+    @Override
     public String toString() {
-        return this.value.toString();
+        return value.toString();
     }
 
-    public static AgentThinkModelsV1ResponseModelsItem of(AgentThinkModelsV1ResponseModelsItemZero value) {
-        return new AgentThinkModelsV1ResponseModelsItem(value, 0);
-    }
-
-    public static AgentThinkModelsV1ResponseModelsItem of(AgentThinkModelsV1ResponseModelsItemOne value) {
-        return new AgentThinkModelsV1ResponseModelsItem(value, 1);
-    }
-
-    public static AgentThinkModelsV1ResponseModelsItem of(AgentThinkModelsV1ResponseModelsItemTwo value) {
-        return new AgentThinkModelsV1ResponseModelsItem(value, 2);
-    }
-
-    public static AgentThinkModelsV1ResponseModelsItem of(AgentThinkModelsV1ResponseModelsItemThree value) {
-        return new AgentThinkModelsV1ResponseModelsItem(value, 3);
-    }
-
-    public static AgentThinkModelsV1ResponseModelsItem of(AgentThinkModelsV1ResponseModelsItemFour value) {
-        return new AgentThinkModelsV1ResponseModelsItem(value, 4);
-    }
-
-    public static AgentThinkModelsV1ResponseModelsItem of(AgentThinkModelsV1ResponseModelsItemFive value) {
-        return new AgentThinkModelsV1ResponseModelsItem(value, 5);
-    }
-
-    public static AgentThinkModelsV1ResponseModelsItem of(AgentThinkModelsV1ResponseModelsItemId value) {
-        return new AgentThinkModelsV1ResponseModelsItem(value, 6);
+    @JsonValue
+    private Value getValue() {
+        return this.value;
     }
 
     public interface Visitor<T> {
-        T visit(AgentThinkModelsV1ResponseModelsItemZero value);
+        T visitOpenAi(AgentThinkModelOpenAi openAi);
 
-        T visit(AgentThinkModelsV1ResponseModelsItemOne value);
+        T visitAnthropic(AgentThinkModelAnthropic anthropic);
 
-        T visit(AgentThinkModelsV1ResponseModelsItemTwo value);
+        T visitGoogle(AgentThinkModelGoogle google);
 
-        T visit(AgentThinkModelsV1ResponseModelsItemThree value);
+        T visitGroq(AgentThinkModelGroq groq);
 
-        T visit(AgentThinkModelsV1ResponseModelsItemFour value);
+        T visitAwsBedrock(AgentThinkModelAwsBedrock awsBedrock);
 
-        T visit(AgentThinkModelsV1ResponseModelsItemFive value);
+        T visitNvidia(AgentThinkModelNvidia nvidia);
 
-        T visit(AgentThinkModelsV1ResponseModelsItemId value);
+        T visitDeepgram(AgentThinkModelDeepgram deepgram);
+
+        T _visitUnknown(Object unknownType);
     }
 
-    static final class Deserializer extends StdDeserializer<AgentThinkModelsV1ResponseModelsItem> {
-        Deserializer() {
-            super(AgentThinkModelsV1ResponseModelsItem.class);
+    @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "provider", visible = true, defaultImpl = _UnknownValue.class)
+    @JsonSubTypes({
+        @JsonSubTypes.Type(OpenAiValue.class),
+        @JsonSubTypes.Type(AnthropicValue.class),
+        @JsonSubTypes.Type(GoogleValue.class),
+        @JsonSubTypes.Type(GroqValue.class),
+        @JsonSubTypes.Type(AwsBedrockValue.class),
+        @JsonSubTypes.Type(NvidiaValue.class),
+        @JsonSubTypes.Type(DeepgramValue.class)
+    })
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    private interface Value {
+        <T> T visit(Visitor<T> visitor);
+    }
+
+    @JsonTypeName("open_ai")
+    @JsonIgnoreProperties("provider")
+    private static final class OpenAiValue implements Value {
+        @JsonUnwrapped
+        @JsonIgnoreProperties(value = "provider", allowSetters = true)
+        private AgentThinkModelOpenAi value;
+
+        @JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
+        private OpenAiValue() {}
+
+        private OpenAiValue(AgentThinkModelOpenAi value) {
+            this.value = value;
         }
 
         @java.lang.Override
-        public AgentThinkModelsV1ResponseModelsItem deserialize(JsonParser p, DeserializationContext context)
-                throws IOException {
-            Object value = p.readValueAs(Object.class);
-            if (value instanceof Map<?, ?>
-                    && ((Map<?, ?>) value).containsKey("id")
-                    && ((Map<?, ?>) value).containsKey("name")) {
-                try {
-                    return of(ObjectMappers.JSON_MAPPER.convertValue(
-                            value, AgentThinkModelsV1ResponseModelsItemZero.class));
-                } catch (RuntimeException e) {
-                }
-            }
-            if (value instanceof Map<?, ?>
-                    && ((Map<?, ?>) value).containsKey("id")
-                    && ((Map<?, ?>) value).containsKey("name")) {
-                try {
-                    return of(ObjectMappers.JSON_MAPPER.convertValue(
-                            value, AgentThinkModelsV1ResponseModelsItemOne.class));
-                } catch (RuntimeException e) {
-                }
-            }
-            if (value instanceof Map<?, ?>
-                    && ((Map<?, ?>) value).containsKey("id")
-                    && ((Map<?, ?>) value).containsKey("name")) {
-                try {
-                    return of(ObjectMappers.JSON_MAPPER.convertValue(
-                            value, AgentThinkModelsV1ResponseModelsItemTwo.class));
-                } catch (RuntimeException e) {
-                }
-            }
-            if (value instanceof Map<?, ?> && ((Map<?, ?>) value).containsKey("name")) {
-                try {
-                    return of(ObjectMappers.JSON_MAPPER.convertValue(
-                            value, AgentThinkModelsV1ResponseModelsItemThree.class));
-                } catch (RuntimeException e) {
-                }
-            }
-            if (value instanceof Map<?, ?>
-                    && ((Map<?, ?>) value).containsKey("id")
-                    && ((Map<?, ?>) value).containsKey("name")) {
-                try {
-                    return of(ObjectMappers.JSON_MAPPER.convertValue(
-                            value, AgentThinkModelsV1ResponseModelsItemFour.class));
-                } catch (RuntimeException e) {
-                }
-            }
-            if (value instanceof Map<?, ?>
-                    && ((Map<?, ?>) value).containsKey("id")
-                    && ((Map<?, ?>) value).containsKey("name")) {
-                try {
-                    return of(ObjectMappers.JSON_MAPPER.convertValue(
-                            value, AgentThinkModelsV1ResponseModelsItemFive.class));
-                } catch (RuntimeException e) {
-                }
-            }
-            if (value instanceof Map<?, ?>
-                    && ((Map<?, ?>) value).containsKey("id")
-                    && ((Map<?, ?>) value).containsKey("name")) {
-                try {
-                    return of(ObjectMappers.JSON_MAPPER.convertValue(
-                            value, AgentThinkModelsV1ResponseModelsItemId.class));
-                } catch (RuntimeException e) {
-                }
-            }
-            throw new JsonParseException(p, "Failed to deserialize");
+        public <T> T visit(Visitor<T> visitor) {
+            return visitor.visitOpenAi(value);
+        }
+
+        @java.lang.Override
+        public boolean equals(Object other) {
+            if (this == other) return true;
+            return other instanceof OpenAiValue && equalTo((OpenAiValue) other);
+        }
+
+        private boolean equalTo(OpenAiValue other) {
+            return value.equals(other.value);
+        }
+
+        @java.lang.Override
+        public int hashCode() {
+            return Objects.hash(this.value);
+        }
+
+        @java.lang.Override
+        public String toString() {
+            return "AgentThinkModelsV1ResponseModelsItem{" + "value: " + value + "}";
+        }
+    }
+
+    @JsonTypeName("anthropic")
+    @JsonIgnoreProperties("provider")
+    private static final class AnthropicValue implements Value {
+        @JsonUnwrapped
+        @JsonIgnoreProperties(value = "provider", allowSetters = true)
+        private AgentThinkModelAnthropic value;
+
+        @JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
+        private AnthropicValue() {}
+
+        private AnthropicValue(AgentThinkModelAnthropic value) {
+            this.value = value;
+        }
+
+        @java.lang.Override
+        public <T> T visit(Visitor<T> visitor) {
+            return visitor.visitAnthropic(value);
+        }
+
+        @java.lang.Override
+        public boolean equals(Object other) {
+            if (this == other) return true;
+            return other instanceof AnthropicValue && equalTo((AnthropicValue) other);
+        }
+
+        private boolean equalTo(AnthropicValue other) {
+            return value.equals(other.value);
+        }
+
+        @java.lang.Override
+        public int hashCode() {
+            return Objects.hash(this.value);
+        }
+
+        @java.lang.Override
+        public String toString() {
+            return "AgentThinkModelsV1ResponseModelsItem{" + "value: " + value + "}";
+        }
+    }
+
+    @JsonTypeName("google")
+    @JsonIgnoreProperties("provider")
+    private static final class GoogleValue implements Value {
+        @JsonUnwrapped
+        @JsonIgnoreProperties(value = "provider", allowSetters = true)
+        private AgentThinkModelGoogle value;
+
+        @JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
+        private GoogleValue() {}
+
+        private GoogleValue(AgentThinkModelGoogle value) {
+            this.value = value;
+        }
+
+        @java.lang.Override
+        public <T> T visit(Visitor<T> visitor) {
+            return visitor.visitGoogle(value);
+        }
+
+        @java.lang.Override
+        public boolean equals(Object other) {
+            if (this == other) return true;
+            return other instanceof GoogleValue && equalTo((GoogleValue) other);
+        }
+
+        private boolean equalTo(GoogleValue other) {
+            return value.equals(other.value);
+        }
+
+        @java.lang.Override
+        public int hashCode() {
+            return Objects.hash(this.value);
+        }
+
+        @java.lang.Override
+        public String toString() {
+            return "AgentThinkModelsV1ResponseModelsItem{" + "value: " + value + "}";
+        }
+    }
+
+    @JsonTypeName("groq")
+    @JsonIgnoreProperties("provider")
+    private static final class GroqValue implements Value {
+        @JsonUnwrapped
+        @JsonIgnoreProperties(value = "provider", allowSetters = true)
+        private AgentThinkModelGroq value;
+
+        @JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
+        private GroqValue() {}
+
+        private GroqValue(AgentThinkModelGroq value) {
+            this.value = value;
+        }
+
+        @java.lang.Override
+        public <T> T visit(Visitor<T> visitor) {
+            return visitor.visitGroq(value);
+        }
+
+        @java.lang.Override
+        public boolean equals(Object other) {
+            if (this == other) return true;
+            return other instanceof GroqValue && equalTo((GroqValue) other);
+        }
+
+        private boolean equalTo(GroqValue other) {
+            return value.equals(other.value);
+        }
+
+        @java.lang.Override
+        public int hashCode() {
+            return Objects.hash(this.value);
+        }
+
+        @java.lang.Override
+        public String toString() {
+            return "AgentThinkModelsV1ResponseModelsItem{" + "value: " + value + "}";
+        }
+    }
+
+    @JsonTypeName("aws_bedrock")
+    @JsonIgnoreProperties("provider")
+    private static final class AwsBedrockValue implements Value {
+        @JsonUnwrapped
+        @JsonIgnoreProperties(value = "provider", allowSetters = true)
+        private AgentThinkModelAwsBedrock value;
+
+        @JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
+        private AwsBedrockValue() {}
+
+        private AwsBedrockValue(AgentThinkModelAwsBedrock value) {
+            this.value = value;
+        }
+
+        @java.lang.Override
+        public <T> T visit(Visitor<T> visitor) {
+            return visitor.visitAwsBedrock(value);
+        }
+
+        @java.lang.Override
+        public boolean equals(Object other) {
+            if (this == other) return true;
+            return other instanceof AwsBedrockValue && equalTo((AwsBedrockValue) other);
+        }
+
+        private boolean equalTo(AwsBedrockValue other) {
+            return value.equals(other.value);
+        }
+
+        @java.lang.Override
+        public int hashCode() {
+            return Objects.hash(this.value);
+        }
+
+        @java.lang.Override
+        public String toString() {
+            return "AgentThinkModelsV1ResponseModelsItem{" + "value: " + value + "}";
+        }
+    }
+
+    @JsonTypeName("nvidia")
+    @JsonIgnoreProperties("provider")
+    private static final class NvidiaValue implements Value {
+        @JsonUnwrapped
+        @JsonIgnoreProperties(value = "provider", allowSetters = true)
+        private AgentThinkModelNvidia value;
+
+        @JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
+        private NvidiaValue() {}
+
+        private NvidiaValue(AgentThinkModelNvidia value) {
+            this.value = value;
+        }
+
+        @java.lang.Override
+        public <T> T visit(Visitor<T> visitor) {
+            return visitor.visitNvidia(value);
+        }
+
+        @java.lang.Override
+        public boolean equals(Object other) {
+            if (this == other) return true;
+            return other instanceof NvidiaValue && equalTo((NvidiaValue) other);
+        }
+
+        private boolean equalTo(NvidiaValue other) {
+            return value.equals(other.value);
+        }
+
+        @java.lang.Override
+        public int hashCode() {
+            return Objects.hash(this.value);
+        }
+
+        @java.lang.Override
+        public String toString() {
+            return "AgentThinkModelsV1ResponseModelsItem{" + "value: " + value + "}";
+        }
+    }
+
+    @JsonTypeName("deepgram")
+    @JsonIgnoreProperties("provider")
+    private static final class DeepgramValue implements Value {
+        @JsonUnwrapped
+        @JsonIgnoreProperties(value = "provider", allowSetters = true)
+        private AgentThinkModelDeepgram value;
+
+        @JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
+        private DeepgramValue() {}
+
+        private DeepgramValue(AgentThinkModelDeepgram value) {
+            this.value = value;
+        }
+
+        @java.lang.Override
+        public <T> T visit(Visitor<T> visitor) {
+            return visitor.visitDeepgram(value);
+        }
+
+        @java.lang.Override
+        public boolean equals(Object other) {
+            if (this == other) return true;
+            return other instanceof DeepgramValue && equalTo((DeepgramValue) other);
+        }
+
+        private boolean equalTo(DeepgramValue other) {
+            return value.equals(other.value);
+        }
+
+        @java.lang.Override
+        public int hashCode() {
+            return Objects.hash(this.value);
+        }
+
+        @java.lang.Override
+        public String toString() {
+            return "AgentThinkModelsV1ResponseModelsItem{" + "value: " + value + "}";
+        }
+    }
+
+    @JsonIgnoreProperties("provider")
+    private static final class _UnknownValue implements Value {
+        private String type;
+
+        @JsonValue
+        private Object value;
+
+        @JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
+        private _UnknownValue(@JsonProperty("value") Object value) {}
+
+        @java.lang.Override
+        public <T> T visit(Visitor<T> visitor) {
+            return visitor._visitUnknown(value);
+        }
+
+        @java.lang.Override
+        public boolean equals(Object other) {
+            if (this == other) return true;
+            return other instanceof _UnknownValue && equalTo((_UnknownValue) other);
+        }
+
+        private boolean equalTo(_UnknownValue other) {
+            return type.equals(other.type) && value.equals(other.value);
+        }
+
+        @java.lang.Override
+        public int hashCode() {
+            return Objects.hash(this.type, this.value);
+        }
+
+        @java.lang.Override
+        public String toString() {
+            return "AgentThinkModelsV1ResponseModelsItem{" + "type: " + type + ", value: " + value + "}";
         }
     }
 }

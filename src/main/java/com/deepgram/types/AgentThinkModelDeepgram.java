@@ -17,23 +17,27 @@ import java.util.Objects;
 import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
-@JsonDeserialize(builder = AgentThinkModelsV1ResponseModelsItemThree.Builder.class)
-public final class AgentThinkModelsV1ResponseModelsItemThree {
+@JsonDeserialize(builder = AgentThinkModelDeepgram.Builder.class)
+public final class AgentThinkModelDeepgram {
+    private final AgentThinkModelDeepgramId id;
+
     private final String name;
 
     private final Map<String, Object> additionalProperties;
 
-    private AgentThinkModelsV1ResponseModelsItemThree(String name, Map<String, Object> additionalProperties) {
+    private AgentThinkModelDeepgram(
+            AgentThinkModelDeepgramId id, String name, Map<String, Object> additionalProperties) {
+        this.id = id;
         this.name = name;
         this.additionalProperties = additionalProperties;
     }
 
     /**
-     * @return The unique identifier of the Groq model
+     * @return The unique identifier of the Deepgram model
      */
     @JsonProperty("id")
-    public String getId() {
-        return "openai/gpt-oss-20b";
+    public AgentThinkModelDeepgramId getId() {
+        return id;
     }
 
     /**
@@ -44,19 +48,10 @@ public final class AgentThinkModelsV1ResponseModelsItemThree {
         return name;
     }
 
-    /**
-     * @return The provider of the model
-     */
-    @JsonProperty("provider")
-    public String getProvider() {
-        return "groq";
-    }
-
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
-        return other instanceof AgentThinkModelsV1ResponseModelsItemThree
-                && equalTo((AgentThinkModelsV1ResponseModelsItemThree) other);
+        return other instanceof AgentThinkModelDeepgram && equalTo((AgentThinkModelDeepgram) other);
     }
 
     @JsonAnyGetter
@@ -64,13 +59,13 @@ public final class AgentThinkModelsV1ResponseModelsItemThree {
         return this.additionalProperties;
     }
 
-    private boolean equalTo(AgentThinkModelsV1ResponseModelsItemThree other) {
-        return name.equals(other.name);
+    private boolean equalTo(AgentThinkModelDeepgram other) {
+        return id.equals(other.id) && name.equals(other.name);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.name);
+        return Objects.hash(this.id, this.name);
     }
 
     @java.lang.Override
@@ -78,8 +73,17 @@ public final class AgentThinkModelsV1ResponseModelsItemThree {
         return ObjectMappers.stringify(this);
     }
 
-    public static NameStage builder() {
+    public static IdStage builder() {
         return new Builder();
+    }
+
+    public interface IdStage {
+        /**
+         * <p>The unique identifier of the Deepgram model</p>
+         */
+        NameStage id(@NotNull AgentThinkModelDeepgramId id);
+
+        Builder from(AgentThinkModelDeepgram other);
     }
 
     public interface NameStage {
@@ -87,12 +91,10 @@ public final class AgentThinkModelsV1ResponseModelsItemThree {
          * <p>The display name of the model</p>
          */
         _FinalStage name(@NotNull String name);
-
-        Builder from(AgentThinkModelsV1ResponseModelsItemThree other);
     }
 
     public interface _FinalStage {
-        AgentThinkModelsV1ResponseModelsItemThree build();
+        AgentThinkModelDeepgram build();
 
         _FinalStage additionalProperty(String key, Object value);
 
@@ -100,7 +102,9 @@ public final class AgentThinkModelsV1ResponseModelsItemThree {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public static final class Builder implements NameStage, _FinalStage {
+    public static final class Builder implements IdStage, NameStage, _FinalStage {
+        private AgentThinkModelDeepgramId id;
+
         private String name;
 
         @JsonAnySetter
@@ -109,8 +113,20 @@ public final class AgentThinkModelsV1ResponseModelsItemThree {
         private Builder() {}
 
         @java.lang.Override
-        public Builder from(AgentThinkModelsV1ResponseModelsItemThree other) {
+        public Builder from(AgentThinkModelDeepgram other) {
+            id(other.getId());
             name(other.getName());
+            return this;
+        }
+
+        /**
+         * <p>The unique identifier of the Deepgram model</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        @JsonSetter("id")
+        public NameStage id(@NotNull AgentThinkModelDeepgramId id) {
+            this.id = Objects.requireNonNull(id, "id must not be null");
             return this;
         }
 
@@ -126,8 +142,8 @@ public final class AgentThinkModelsV1ResponseModelsItemThree {
         }
 
         @java.lang.Override
-        public AgentThinkModelsV1ResponseModelsItemThree build() {
-            return new AgentThinkModelsV1ResponseModelsItemThree(name, additionalProperties);
+        public AgentThinkModelDeepgram build() {
+            return new AgentThinkModelDeepgram(id, name, additionalProperties);
         }
 
         @java.lang.Override
