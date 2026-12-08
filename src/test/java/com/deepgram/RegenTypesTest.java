@@ -32,6 +32,13 @@ import com.deepgram.resources.listen.v2.types.ListenV2Warning;
 import com.deepgram.resources.speak.v2.types.SpeakV2Close;
 import com.deepgram.resources.speak.v2.types.SpeakV2ConfigureFailureCode;
 import com.deepgram.resources.speak.v2.types.SpeakV2Flush;
+import com.deepgram.types.AgentThinkModelAnthropic;
+import com.deepgram.types.AgentThinkModelAwsBedrock;
+import com.deepgram.types.AgentThinkModelDeepgram;
+import com.deepgram.types.AgentThinkModelGoogle;
+import com.deepgram.types.AgentThinkModelGroq;
+import com.deepgram.types.AgentThinkModelNvidia;
+import com.deepgram.types.AgentThinkModelOpenAi;
 import com.deepgram.types.AgentThinkModelsV1ResponseModelsItem;
 import com.deepgram.types.Deepgram;
 import com.deepgram.types.DeepgramListenProviderV2;
@@ -731,10 +738,37 @@ public class RegenTypesTest {
         }
 
         @Test
+        @DisplayName("think models item resolves each provider to its own variant and keeps one provider key")
+        void thinkModelsItemIsDiscriminatedOnProvider() throws Exception {
+            for (String provider :
+                    List.of("open_ai", "anthropic", "groq", "google", "aws_bedrock", "nvidia", "deepgram")) {
+                String json = "{\"id\":\"m\",\"name\":\"n\",\"provider\":\"" + provider + "\"}";
+
+                AgentThinkModelsV1ResponseModelsItem item =
+                        MAPPER.readValue(json, AgentThinkModelsV1ResponseModelsItem.class);
+
+                String variant = item.visit(new AgentThinkModelsV1ResponseModelsItem.Visitor<String>() {
+                    public String visitOpenAi(AgentThinkModelOpenAi v) { return "open_ai"; }
+                    public String visitAnthropic(AgentThinkModelAnthropic v) { return "anthropic"; }
+                    public String visitGoogle(AgentThinkModelGoogle v) { return "google"; }
+                    public String visitGroq(AgentThinkModelGroq v) { return "groq"; }
+                    public String visitAwsBedrock(AgentThinkModelAwsBedrock v) { return "aws_bedrock"; }
+                    public String visitNvidia(AgentThinkModelNvidia v) { return "nvidia"; }
+                    public String visitDeepgram(AgentThinkModelDeepgram v) { return "deepgram"; }
+                    public String _visitUnknown(Object o) { return "unknown"; }
+                });
+
+                assertThat(variant).isEqualTo(provider);
+                String out = MAPPER.writeValueAsString(item);
+                assertThat(out.split("\"provider\"", -1)).as(out).hasSize(2);
+            }
+        }
+
+        @Test
         @DisplayName("think models Visitor has exactly the seven provider variants")
         void thinkModelsVisitorArity() {
             long visitMethods = Arrays.stream(AgentThinkModelsV1ResponseModelsItem.Visitor.class.getMethods())
-                    .filter(m -> m.getName().equals("visit"))
+                    .filter(m -> m.getName().startsWith("visit") && !m.getName().equals("_visitUnknown"))
                     .count();
 
             assertThat(visitMethods).isEqualTo(7);
