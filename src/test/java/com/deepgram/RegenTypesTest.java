@@ -1,6 +1,7 @@
 package com.deepgram;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.deepgram.core.ObjectMappers;
 import com.deepgram.resources.agent.v1.types.AgentV1AgentAudioDone;
@@ -66,6 +67,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
@@ -806,6 +808,9 @@ public class RegenTypesTest {
                         MAPPER.readValue(json, AgentThinkModelsV1ResponseModelsItem.class);
 
                 assertThat(item._isUnknown()).as(json).isTrue();
+                @SuppressWarnings("unchecked")
+                Map<String, Object> payload = (Map<String, Object>) item._getUnknown().orElseThrow();
+                assertThatThrownBy(() -> payload.put("x", "y")).as(json).isInstanceOf(UnsupportedOperationException.class);
                 assertThat(item._getUnknown()).as(json).isPresent();
                 assertThat(item).as(json).isEqualTo(again);
                 assertThat(item.hashCode()).as(json).isEqualTo(again.hashCode());

@@ -17,6 +17,8 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.jsontype.TypeSerializer;
 import com.fasterxml.jackson.databind.ser.std.StdSerializer;
 import java.io.IOException;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -515,7 +517,7 @@ public final class AgentThinkModelsV1ResponseModelsItem {
 
         @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
         private _UnknownValue(Map<String, Object> value) {
-            this.value = value;
+            this.value = value == null ? null : Collections.unmodifiableMap(new LinkedHashMap<>(value));
         }
 
         @java.lang.Override

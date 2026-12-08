@@ -29,7 +29,8 @@ public final class AgentThinkModelGroq {
     }
 
     /**
-     * @return The unique identifier of the Groq model
+     * @return The unique identifier of the Groq model. Always {@code openai/gpt-oss-20b}, the only id the API
+     *     lists for Groq. A different id on the wire is discarded when deserializing.
      */
     @JsonProperty("id")
     public String getId() {
