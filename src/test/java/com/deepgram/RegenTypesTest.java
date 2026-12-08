@@ -793,6 +793,30 @@ public class RegenTypesTest {
         }
 
         @Test
+        @DisplayName("think models item keeps an unknown or missing provider payload and does not throw")
+        void thinkModelsItemKeepsUnknownProvider() throws Exception {
+            for (String json : List.of(
+                    "{\"id\":\"x\",\"name\":\"Future\",\"provider\":\"xai\"}",
+                    "{\"id\":\"x\",\"name\":\"NoProvider\"}")) {
+                AgentThinkModelsV1ResponseModelsItem item =
+                        MAPPER.readValue(json, AgentThinkModelsV1ResponseModelsItem.class);
+                AgentThinkModelsV1ResponseModelsItem again =
+                        MAPPER.readValue(json, AgentThinkModelsV1ResponseModelsItem.class);
+
+                assertThat(item._isUnknown()).as(json).isTrue();
+                assertThat(item._getUnknown()).as(json).isPresent();
+                assertThat(item).as(json).isEqualTo(again);
+                assertThat(item.hashCode()).as(json).isEqualTo(again.hashCode());
+                assertThat(MAPPER.writeValueAsString(item).split("\"provider\"", -1).length - 1)
+                        .as(json)
+                        .isEqualTo(json.contains("provider") ? 1 : 0);
+                assertThat(MAPPER.readTree(MAPPER.writeValueAsString(item)))
+                        .as(json)
+                        .isEqualTo(MAPPER.readTree(json));
+            }
+        }
+
+        @Test
         @DisplayName("think models Visitor has exactly the seven provider variants")
         void thinkModelsVisitorArity() {
             long visitMethods = Arrays.stream(AgentThinkModelsV1ResponseModelsItem.Visitor.class.getMethods())

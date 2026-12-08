@@ -110,6 +110,11 @@ src/main/java/com/deepgram/resources/agent/v1/types/AgentV1UpdateListenListenPro
 src/main/java/com/deepgram/resources/agent/v1/types/AgentV1SettingsAgentListenProvider.java
 src/main/java/com/deepgram/resources/agent/v1/types/AgentV1SettingsAgentContextListenProvider.java
 
+# Think models union: Fern's empty-bodied _UnknownValue discards the payload of a provider the SDK does not model
+# (re-serializes as null; equals() and _getUnknown() throw NullPointerException). Patched to keep the raw JSON object.
+# Guarded by RegenTypesTest. Unfreeze once the generator stops emitting an empty _UnknownValue (tracked as an upstream Fern request).
+src/main/java/com/deepgram/types/AgentThinkModelsV1ResponseModelsItem.java
+
 # Preserve binary-compatible Visitor implementations from before this generated enum added
 # CONTROL_COMBINATION_INVALID. The default method routes old visitors through visitUnknown.
 src/main/java/com/deepgram/resources/speak/v2/types/SpeakV2ConfigureFailureCode.java

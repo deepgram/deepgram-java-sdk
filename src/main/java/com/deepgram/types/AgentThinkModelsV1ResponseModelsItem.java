@@ -11,6 +11,13 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import com.fasterxml.jackson.annotation.JsonValue;
+import com.fasterxml.jackson.core.JsonGenerator;
+import com.fasterxml.jackson.databind.SerializerProvider;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.jsontype.TypeSerializer;
+import com.fasterxml.jackson.databind.ser.std.StdSerializer;
+import java.io.IOException;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -137,7 +144,7 @@ public final class AgentThinkModelsV1ResponseModelsItem {
 
     public Optional<Object> _getUnknown() {
         if (_isUnknown()) {
-            return Optional.of(((_UnknownValue) value).value);
+            return Optional.ofNullable(((_UnknownValue) value).value);
         }
         return Optional.empty();
     }
@@ -477,15 +484,39 @@ public final class AgentThinkModelsV1ResponseModelsItem {
         }
     }
 
-    @JsonIgnoreProperties("provider")
+    // Manual patch (see AGENTS.md): Fern generates an empty-bodied _UnknownValue that discards the payload,
+    // leaving the unknown variant with null state (re-serializes as null; equals() and _getUnknown() throw
+    // NullPointerException). This keeps the raw JSON object, including `provider`, so a provider the SDK
+    // does not model yet is preserved and round-trips.
+    @JsonSerialize(using = _UnknownValue.RawSerializer.class)
     private static final class _UnknownValue implements Value {
-        private String type;
+        // Writes the raw object as-is. The payload already carries `provider` (or lacks it), so the
+        // type id Jackson would add for the Value interface is skipped.
+        static final class RawSerializer extends StdSerializer<_UnknownValue> {
+            RawSerializer() {
+                super(_UnknownValue.class);
+            }
 
-        @JsonValue
-        private Object value;
+            @Override
+            public void serialize(_UnknownValue unknown, JsonGenerator gen, SerializerProvider provider)
+                    throws IOException {
+                provider.defaultSerializeValue(unknown.value, gen);
+            }
 
-        @JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
-        private _UnknownValue(@JsonProperty("value") Object value) {}
+            @Override
+            public void serializeWithType(
+                    _UnknownValue unknown, JsonGenerator gen, SerializerProvider provider, TypeSerializer typeSer)
+                    throws IOException {
+                serialize(unknown, gen, provider);
+            }
+        }
+
+        private final Map<String, Object> value;
+
+        @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
+        private _UnknownValue(Map<String, Object> value) {
+            this.value = value;
+        }
 
         @java.lang.Override
         public <T> T visit(Visitor<T> visitor) {
@@ -495,21 +526,17 @@ public final class AgentThinkModelsV1ResponseModelsItem {
         @java.lang.Override
         public boolean equals(Object other) {
             if (this == other) return true;
-            return other instanceof _UnknownValue && equalTo((_UnknownValue) other);
-        }
-
-        private boolean equalTo(_UnknownValue other) {
-            return type.equals(other.type) && value.equals(other.value);
+            return other instanceof _UnknownValue && Objects.equals(value, ((_UnknownValue) other).value);
         }
 
         @java.lang.Override
         public int hashCode() {
-            return Objects.hash(this.type, this.value);
+            return Objects.hash(this.value);
         }
 
         @java.lang.Override
         public String toString() {
-            return "AgentThinkModelsV1ResponseModelsItem{" + "type: " + type + ", value: " + value + "}";
+            return "AgentThinkModelsV1ResponseModelsItem{" + "value: " + value + "}";
         }
     }
 }
