@@ -90,7 +90,9 @@ public final class AgentThinkModelGroq {
         _FinalStage additionalProperties(Map<String, Object> additionalProperties);
     }
 
-    @JsonIgnoreProperties(ignoreUnknown = true)
+    // Manual patch (see AGENTS.md): `id` is a generated literal with no builder setter, so without this a
+    // different wire id lands in additionalProperties and is serialized a second time next to getId().
+    @JsonIgnoreProperties(value = "id", ignoreUnknown = true)
     public static final class Builder implements NameStage, _FinalStage {
         private String name;
 

@@ -115,6 +115,11 @@ src/main/java/com/deepgram/resources/agent/v1/types/AgentV1SettingsAgentContextL
 # Guarded by RegenTypesTest. Unfreeze once the generator stops emitting an empty _UnknownValue (tracked as an upstream Fern request).
 src/main/java/com/deepgram/types/AgentThinkModelsV1ResponseModelsItem.java
 
+# Groq think model: the spec lists one id, which Fern emits as a literal getter with no builder setter, so a
+# different wire id was captured by the any-setter and serialized a second time. Patched so the builder ignores `id`.
+# Guarded by RegenTypesTest. Unfreeze once the spec models the id as a free string or the generator handles it.
+src/main/java/com/deepgram/types/AgentThinkModelGroq.java
+
 # Preserve binary-compatible Visitor implementations from before this generated enum added
 # CONTROL_COMBINATION_INVALID. The default method routes old visitors through visitUnknown.
 src/main/java/com/deepgram/resources/speak/v2/types/SpeakV2ConfigureFailureCode.java
