@@ -39,6 +39,8 @@ import com.deepgram.types.AgentThinkModelGoogle;
 import com.deepgram.types.AgentThinkModelGroq;
 import com.deepgram.types.AgentThinkModelNvidia;
 import com.deepgram.types.AgentThinkModelOpenAi;
+import com.deepgram.types.AgentThinkModelDeepgramId;
+import com.deepgram.types.AgentThinkModelsV1Response;
 import com.deepgram.types.AgentThinkModelsV1ResponseModelsItem;
 import com.deepgram.types.Deepgram;
 import com.deepgram.types.DeepgramListenProviderV2;
@@ -762,6 +764,32 @@ public class RegenTypesTest {
                 String out = MAPPER.writeValueAsString(item);
                 assertThat(out.split("\"provider\"", -1)).as(out).hasSize(2);
             }
+        }
+
+        @Test
+        @DisplayName("think models response keeps a mixed-provider list in order with typed ids")
+        void thinkModelsResponseMixedProviders() throws Exception {
+            String json = "{\"models\":["
+                    + "{\"id\":\"think-fast\",\"name\":\"Think Fast\",\"provider\":\"deepgram\"},"
+                    + "{\"id\":\"claude-3-5-haiku-latest\",\"name\":\"Haiku\",\"provider\":\"anthropic\"},"
+                    + "{\"id\":\"gpt-5\",\"name\":\"GPT 5\",\"provider\":\"open_ai\"},"
+                    + "{\"id\":\"openai/gpt-oss-20b\",\"name\":\"GPT OSS\",\"provider\":\"groq\"}"
+                    + "]}";
+
+            AgentThinkModelsV1Response response = MAPPER.readValue(json, AgentThinkModelsV1Response.class);
+
+            assertThat(response.getModels()).hasSize(4);
+            assertThat(response.getModels().get(0).isDeepgram()).isTrue();
+            assertThat(response.getModels().get(1).isAnthropic()).isTrue();
+            assertThat(response.getModels().get(2).isOpenAi()).isTrue();
+            assertThat(response.getModels().get(3).isGroq()).isTrue();
+
+            AgentThinkModelDeepgram dg = response.getModels().get(0).getDeepgram().orElseThrow();
+            assertThat(dg.getId()).isEqualTo(AgentThinkModelDeepgramId.THINK_FAST);
+            assertThat(dg.getName()).isEqualTo("Think Fast");
+            // The spec lists a single Groq id, which the generator emits as a literal.
+            AgentThinkModelGroq groq = response.getModels().get(3).getGroq().orElseThrow();
+            assertThat(groq.getId()).isEqualTo("openai/gpt-oss-20b");
         }
 
         @Test
