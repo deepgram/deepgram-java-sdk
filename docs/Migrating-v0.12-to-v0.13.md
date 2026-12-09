@@ -40,7 +40,7 @@ dependencies {
 - `SPEEX`
 - `G729`
 
-The Voice Agent API never accepted these for agent input: a Settings message that used one was rejected. Code that references them stops compiling. Switch to one of the four supported values:
+The Voice Agent API does not accept these for agent input: a Settings message that uses one is rejected. Code that references them stops compiling. Switch to one of the four supported values:
 
 - `LINEAR16`
 - `LINEAR32`
@@ -79,8 +79,9 @@ All new types are in `com.deepgram.types`.
 | `AgentThinkModelsV1ResponseModelsItem.of(value)` | `openAi(value)`, `anthropic(value)`, `google(value)`, `groq(value)`, `awsBedrock(value)`, `nvidia(value)` or `deepgram(value)` |
 | `item.get()` | `getOpenAi()`, `getAnthropic()` and so on (each returns an `Optional`), or `item.visit(visitor)` |
 | `getProvider()` on a provider type | Removed; use `item.isOpenAi()`, `item.isAnthropic()` and so on, or the `Visitor` |
+| `Visitor.visit(AgentThinkModelsV1ResponseModelsItemZero)`, and the same `visit` overload for `...ItemOne`, `...ItemTwo`, `...ItemThree` and `...ItemId` | `visitOpenAi`, `visitAnthropic`, `visitGoogle`, `visitGroq` and `visitAwsBedrock`, plus the new `visitNvidia`, `visitDeepgram` and `_visitUnknown(Object)` |
 
-`AgentThinkModelsV1ResponseModelsItem.Visitor` now has seven methods, one per provider, plus `_visitUnknown`:
+`AgentThinkModelsV1ResponseModelsItem.Visitor` now has seven methods, one per provider, plus `_visitUnknown(Object)`. All eight are required, so an implementation must add them:
 
 - `visitOpenAi`
 - `visitAnthropic`

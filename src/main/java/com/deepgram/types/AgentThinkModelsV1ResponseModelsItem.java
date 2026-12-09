@@ -12,9 +12,14 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import com.fasterxml.jackson.annotation.JsonValue;
 import com.fasterxml.jackson.core.JsonGenerator;
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.databind.DeserializationContext;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.SerializerProvider;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.databind.jsontype.TypeSerializer;
+import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
 import com.fasterxml.jackson.databind.ser.std.StdSerializer;
 import java.io.IOException;
 import java.util.Collections;
@@ -23,8 +28,33 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
+@JsonDeserialize(using = AgentThinkModelsV1ResponseModelsItem.Deserializer.class)
 public final class AgentThinkModelsV1ResponseModelsItem {
     private final Value value;
+
+    // Manual patch (see AGENTS.md): Jackson reads the `provider` type id as text and writes it back into the
+    // payload as a string, so an unknown item with a non-string `provider` (for example 7 or null) would
+    // re-serialize as "7" or "null". A non-string `provider` can never match a known variant, so it goes
+    // straight to the unknown variant with the payload untouched. Every other item uses the generated
+    // type-id dispatch on Value.
+    static final class Deserializer extends StdDeserializer<AgentThinkModelsV1ResponseModelsItem> {
+        Deserializer() {
+            super(AgentThinkModelsV1ResponseModelsItem.class);
+        }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public AgentThinkModelsV1ResponseModelsItem deserialize(JsonParser p, DeserializationContext ctxt)
+                throws IOException {
+            JsonNode node = p.readValueAsTree();
+            JsonNode provider = node.isObject() ? node.get("provider") : null;
+            if (provider != null && !provider.isTextual()) {
+                Map<String, Object> raw = p.getCodec().treeToValue(node, Map.class);
+                return new AgentThinkModelsV1ResponseModelsItem(new _UnknownValue(raw));
+            }
+            return new AgentThinkModelsV1ResponseModelsItem(p.getCodec().treeToValue(node, Value.class));
+        }
+    }
 
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     private AgentThinkModelsV1ResponseModelsItem(Value value) {

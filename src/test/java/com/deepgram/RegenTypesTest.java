@@ -892,7 +892,9 @@ public class RegenTypesTest {
         void thinkModelsItemKeepsUnknownProvider() throws Exception {
             for (String json : List.of(
                     "{\"id\":\"x\",\"name\":\"Future\",\"provider\":\"xai\"}",
-                    "{\"id\":\"x\",\"name\":\"NoProvider\"}")) {
+                    "{\"id\":\"x\",\"name\":\"NoProvider\"}",
+                    "{\"id\":\"x\",\"name\":\"NumberProvider\",\"provider\":7}",
+                    "{\"id\":\"x\",\"name\":\"NullProvider\",\"provider\":null}")) {
                 AgentThinkModelsV1ResponseModelsItem item =
                         MAPPER.readValue(json, AgentThinkModelsV1ResponseModelsItem.class);
                 AgentThinkModelsV1ResponseModelsItem again =
