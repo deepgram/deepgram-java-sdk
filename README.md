@@ -19,7 +19,8 @@ You can learn more about the Deepgram API at [developers.deepgram.com](https://d
 
 ### Migrating Between Versions
 
-- [v0.11 to v0.12](./docs/Migrating-v0.11-to-v0.12.md) (current)
+- [v0.11 to v0.12](./docs/Migrating-v0.11-to-v0.12.md)
+- [v0.12 to v0.13](./docs/Migrating-v0.12-to-v0.13.md) (current)
 - [v0.10 to v0.11](./docs/Migrating-v0.10-to-v0.11.md)
 - [v0.9 to v0.10](./docs/Migrating-v0.9-to-v0.10.md)
 - [v0.8 to v0.9](./docs/Migrating-v0.8-to-v0.9.md)
