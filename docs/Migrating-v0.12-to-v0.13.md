@@ -69,6 +69,7 @@ In `0.12.0`, every model parsed as the OpenAI variant, whatever its real provide
 | `AgentThinkModelsV1ResponseModelsItemZeroId` | `AgentThinkModelOpenAiId` |
 | `AgentThinkModelsV1ResponseModelsItemOneId` | `AgentThinkModelAnthropicId` |
 | `AgentThinkModelsV1ResponseModelsItemTwoId` | `AgentThinkModelGoogleId` |
+| (none) | `AgentThinkModelDeepgramId` (new) |
 
 All new types are in `com.deepgram.types`.
 
@@ -109,7 +110,7 @@ for (AgentThinkModelsV1ResponseModelsItem item : response.getModels()) {
 
 ### Groq model id
 
-`AgentThinkModelGroq.getId()` always returns `openai/gpt-oss-20b`, the one Groq id the API spec lists. If the API returns a Groq model with a different id, the SDK reports `openai/gpt-oss-20b` instead. Today the API returns only that one Groq model, so the value matches.
+`AgentThinkModelGroq.getId()` returns the id the API sends. If a Groq model arrives without an id, it returns `openai/gpt-oss-20b`, the one Groq id the API spec lists.
 
 ## Flux TTS voices
 
