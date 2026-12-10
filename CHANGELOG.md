@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.13.0](https://github.com/deepgram/deepgram-java-sdk/compare/v0.12.0...v0.13.0) (2026-12-10)
+
+
+### ⚠ BREAKING CHANGES
+
+* **regen:** `AgentV1SettingsAudioInputEncoding` drops `FLAC`, `OPUS`, `OGG_OPUS`, `AMR_NB`, `AMR_WB`, `SPEEX` and `G729` and their `Visitor` methods; the Voice Agent API already rejects them, so use `LINEAR16`, `LINEAR32`, `ALAW` or `MULAW`. The think-models list item `AgentThinkModelsV1ResponseModelsItem` is now discriminated on `provider`: `...ItemZero`/`One`/`Two`/`Three`/`Id` are replaced by `AgentThinkModelOpenAi`/`Anthropic`/`Google`/`Groq`/`AwsBedrock` (plus new `Nvidia` and `Deepgram`), `...ItemZeroId`/`OneId`/`TwoId` by `AgentThinkModelOpenAiId`/`AnthropicId`/`GoogleId`; `of(...)` becomes `openAi(...)`, `anthropic(...)` and so on, `get()` becomes `getOpenAi()` and friends or `visit(...)`, and the provider types drop `getProvider()` (use `isOpenAi()` and friends or the Visitor). `AgentThinkModelsV1ResponseModelsItem.Visitor` now has seven `visit<Provider>` methods plus `_visitUnknown`. `DeepgramModel.Visitor` gains 105 abstract methods for the new Flux voices, so implementations must add them, and a Visitor compiled against 0.12.0 throws `AbstractMethodError` on a new voice. See docs/Migrating-v0.12-to-v0.13.md.
+
+### Features
+
+* **regen:** narrow agent input encodings, add Flux voices and Think model variants ([#151](https://github.com/deepgram/deepgram-java-sdk/issues/151)) ([c362e2e](https://github.com/deepgram/deepgram-java-sdk/commit/c362e2ed15b63f1875ec894b1c96d81d094667d9))
+
+
+### Bug Fixes
+
+* **examples:** write WAV files for streaming TTS ([#146](https://github.com/deepgram/deepgram-java-sdk/issues/146)) ([011cc25](https://github.com/deepgram/deepgram-java-sdk/commit/011cc257ccb8767810e3b3846755ba4d7c976ead))
+* pace SageMaker WAV streams using the format chunk ([#147](https://github.com/deepgram/deepgram-java-sdk/issues/147)) ([e5abb67](https://github.com/deepgram/deepgram-java-sdk/commit/e5abb67622e98692f801315c85d10c5f21aa03df))
+
 ## [0.12.0](https://github.com/deepgram/deepgram-java-sdk/compare/v0.11.5...v0.12.0) (2026-12-03)
 
 
