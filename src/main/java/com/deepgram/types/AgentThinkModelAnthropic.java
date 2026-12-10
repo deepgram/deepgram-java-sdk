@@ -17,25 +17,26 @@ import java.util.Objects;
 import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
-@JsonDeserialize(builder = AgentThinkModelsV1ResponseModelsItemId.Builder.class)
-public final class AgentThinkModelsV1ResponseModelsItemId {
-    private final String id;
+@JsonDeserialize(builder = AgentThinkModelAnthropic.Builder.class)
+public final class AgentThinkModelAnthropic {
+    private final AgentThinkModelAnthropicId id;
 
     private final String name;
 
     private final Map<String, Object> additionalProperties;
 
-    private AgentThinkModelsV1ResponseModelsItemId(String id, String name, Map<String, Object> additionalProperties) {
+    private AgentThinkModelAnthropic(
+            AgentThinkModelAnthropicId id, String name, Map<String, Object> additionalProperties) {
         this.id = id;
         this.name = name;
         this.additionalProperties = additionalProperties;
     }
 
     /**
-     * @return The unique identifier of the AWS Bedrock model (any model string accepted for BYO LLMs)
+     * @return The unique identifier of the Anthropic model
      */
     @JsonProperty("id")
-    public String getId() {
+    public AgentThinkModelAnthropicId getId() {
         return id;
     }
 
@@ -47,19 +48,10 @@ public final class AgentThinkModelsV1ResponseModelsItemId {
         return name;
     }
 
-    /**
-     * @return The provider of the model
-     */
-    @JsonProperty("provider")
-    public String getProvider() {
-        return "aws_bedrock";
-    }
-
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
-        return other instanceof AgentThinkModelsV1ResponseModelsItemId
-                && equalTo((AgentThinkModelsV1ResponseModelsItemId) other);
+        return other instanceof AgentThinkModelAnthropic && equalTo((AgentThinkModelAnthropic) other);
     }
 
     @JsonAnyGetter
@@ -67,7 +59,7 @@ public final class AgentThinkModelsV1ResponseModelsItemId {
         return this.additionalProperties;
     }
 
-    private boolean equalTo(AgentThinkModelsV1ResponseModelsItemId other) {
+    private boolean equalTo(AgentThinkModelAnthropic other) {
         return id.equals(other.id) && name.equals(other.name);
     }
 
@@ -87,11 +79,11 @@ public final class AgentThinkModelsV1ResponseModelsItemId {
 
     public interface IdStage {
         /**
-         * <p>The unique identifier of the AWS Bedrock model (any model string accepted for BYO LLMs)</p>
+         * <p>The unique identifier of the Anthropic model</p>
          */
-        NameStage id(@NotNull String id);
+        NameStage id(@NotNull AgentThinkModelAnthropicId id);
 
-        Builder from(AgentThinkModelsV1ResponseModelsItemId other);
+        Builder from(AgentThinkModelAnthropic other);
     }
 
     public interface NameStage {
@@ -102,7 +94,7 @@ public final class AgentThinkModelsV1ResponseModelsItemId {
     }
 
     public interface _FinalStage {
-        AgentThinkModelsV1ResponseModelsItemId build();
+        AgentThinkModelAnthropic build();
 
         _FinalStage additionalProperty(String key, Object value);
 
@@ -111,7 +103,7 @@ public final class AgentThinkModelsV1ResponseModelsItemId {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder implements IdStage, NameStage, _FinalStage {
-        private String id;
+        private AgentThinkModelAnthropicId id;
 
         private String name;
 
@@ -121,19 +113,19 @@ public final class AgentThinkModelsV1ResponseModelsItemId {
         private Builder() {}
 
         @java.lang.Override
-        public Builder from(AgentThinkModelsV1ResponseModelsItemId other) {
+        public Builder from(AgentThinkModelAnthropic other) {
             id(other.getId());
             name(other.getName());
             return this;
         }
 
         /**
-         * <p>The unique identifier of the AWS Bedrock model (any model string accepted for BYO LLMs)</p>
+         * <p>The unique identifier of the Anthropic model</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
         @JsonSetter("id")
-        public NameStage id(@NotNull String id) {
+        public NameStage id(@NotNull AgentThinkModelAnthropicId id) {
             this.id = Objects.requireNonNull(id, "id must not be null");
             return this;
         }
@@ -150,8 +142,8 @@ public final class AgentThinkModelsV1ResponseModelsItemId {
         }
 
         @java.lang.Override
-        public AgentThinkModelsV1ResponseModelsItemId build() {
-            return new AgentThinkModelsV1ResponseModelsItemId(id, name, additionalProperties);
+        public AgentThinkModelAnthropic build() {
+            return new AgentThinkModelAnthropic(id, name, additionalProperties);
         }
 
         @java.lang.Override

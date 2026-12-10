@@ -1,6 +1,7 @@
 package com.deepgram;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.deepgram.core.ObjectMappers;
 import com.deepgram.resources.agent.v1.types.AgentV1AgentAudioDone;
@@ -12,6 +13,7 @@ import com.deepgram.resources.agent.v1.types.AgentV1KeepAlive;
 import com.deepgram.resources.agent.v1.types.AgentV1ListenUpdated;
 import com.deepgram.resources.agent.v1.types.AgentV1PromptUpdated;
 import com.deepgram.resources.agent.v1.types.AgentV1SettingsApplied;
+import com.deepgram.resources.agent.v1.types.AgentV1SettingsAudioInputEncoding;
 import com.deepgram.resources.agent.v1.types.AgentV1SpeakUpdated;
 import com.deepgram.resources.agent.v1.types.AgentV1ThinkLiveUpdated;
 import com.deepgram.resources.agent.v1.types.AgentV1ThinkUpdated;
@@ -31,6 +33,16 @@ import com.deepgram.resources.listen.v2.types.ListenV2Warning;
 import com.deepgram.resources.speak.v2.types.SpeakV2Close;
 import com.deepgram.resources.speak.v2.types.SpeakV2ConfigureFailureCode;
 import com.deepgram.resources.speak.v2.types.SpeakV2Flush;
+import com.deepgram.types.AgentThinkModelAnthropic;
+import com.deepgram.types.AgentThinkModelAwsBedrock;
+import com.deepgram.types.AgentThinkModelDeepgram;
+import com.deepgram.types.AgentThinkModelGoogle;
+import com.deepgram.types.AgentThinkModelGroq;
+import com.deepgram.types.AgentThinkModelNvidia;
+import com.deepgram.types.AgentThinkModelOpenAi;
+import com.deepgram.types.AgentThinkModelDeepgramId;
+import com.deepgram.types.AgentThinkModelsV1Response;
+import com.deepgram.types.AgentThinkModelsV1ResponseModelsItem;
 import com.deepgram.types.Deepgram;
 import com.deepgram.types.DeepgramListenProviderV2;
 import com.deepgram.types.DeepgramModel;
@@ -55,7 +67,9 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -398,14 +412,14 @@ public class RegenTypesTest {
     }
 
     @Nested
-    @DisplayName("DeepgramModel.FLUX_RENEE_EN: manually restored constant")
+    @DisplayName("DeepgramModel.FLUX_RENEE_EN")
     class FluxReneeConstant {
 
         @Test
         @DisplayName("resolves, carries the right wire value, and round-trips")
         void reneeConstantSurvives() throws Exception {
-            // Generator 4.18.0 dropped this constant, but the voice is live on /v2/speak. The patch
-            // restores all five touchpoints; this guards a future regen silently dropping it again.
+            // Docs PR #1414 relisted flux-renee-en, so Fern generates it again and the manual patch
+            // is gone. This guards the constant against a future spec delisting dropping it unnoticed.
             assertThat(DeepgramModel.FLUX_RENEE_EN.toString()).isEqualTo("flux-renee-en");
             assertThat(DeepgramModel.FLUX_RENEE_EN.getEnumValue()).isEqualTo(DeepgramModel.Value.FLUX_RENEE_EN);
             assertThat(DeepgramModel.valueOf("flux-renee-en")).isEqualTo(DeepgramModel.FLUX_RENEE_EN);
@@ -507,13 +521,6 @@ public class RegenTypesTest {
         }
     }
 
-    /**
-     * Coverage for the read-side fields added by the 2026-08-19 regeneration. These are additive, so
-     * nothing breaks if they are absent — which is exactly the risk: a regen could drop or rename one
-     * and no existing test would notice. Each is asserted from a realistic server payload (parsing the
-     * JSON rather than round-tripping a builder) so the tests exercise the direction that actually
-     * matters, server to SDK, including the absent case.
-     */
     @Nested
     @DisplayName("2026-08-19 regen read-side fields")
     class Regen20260819 {
@@ -775,6 +782,169 @@ public class RegenTypesTest {
             assertThat(warning.getSequenceId()).isEqualTo(1);
             assertThat(warning.getCode()).isEqualTo("FORCE_END_TURN_NO_ACTIVE_TURN");
             assertThat(warning.getDescription()).isEqualTo("No active turn");
+        }
+    }
+
+    @Nested
+    @DisplayName("2026-12-07 regen")
+    class Regen20261207 {
+
+        @Test
+        @DisplayName("Settings audio.input.encoding is limited to the four supported values")
+        void inputEncodingsNarrowed() {
+            List<AgentV1SettingsAudioInputEncoding.Value> known = Arrays.stream(
+                            AgentV1SettingsAudioInputEncoding.Value.values())
+                    .filter(v -> v != AgentV1SettingsAudioInputEncoding.Value.UNKNOWN)
+                    .collect(Collectors.toList());
+
+            assertThat(known)
+                    .extracting(Enum::name)
+                    .containsExactlyInAnyOrder("ALAW", "LINEAR16", "LINEAR32", "MULAW");
+            assertThat(AgentV1SettingsAudioInputEncoding.LINEAR16.toString()).isEqualTo("linear16");
+        }
+
+        @Test
+        @DisplayName("an encoding the SDK no longer models still deserializes as UNKNOWN and round-trips")
+        void removedEncodingIsForwardCompatible() throws Exception {
+            AgentV1SettingsAudioInputEncoding flac =
+                    MAPPER.readValue("\"flac\"", AgentV1SettingsAudioInputEncoding.class);
+
+            assertThat(flac.getEnumValue()).isEqualTo(AgentV1SettingsAudioInputEncoding.Value.UNKNOWN);
+            assertThat(MAPPER.writeValueAsString(flac)).isEqualTo("\"flac\"");
+        }
+
+        @Test
+        @DisplayName("think models response deserializes a model from every provider without throwing")
+        void thinkModelsItemDeserializesEveryProvider() throws Exception {
+            // Providers: open_ai, anthropic, groq, google, aws_bedrock, nvidia, deepgram. The union
+            // has seven variants, so a Visitor that misses one no longer compiles.
+            for (String provider :
+                    List.of("open_ai", "anthropic", "groq", "google", "aws_bedrock", "nvidia", "deepgram")) {
+                String json = "{\"id\":\"model-" + provider + "\",\"name\":\"Model " + provider
+                        + "\",\"provider\":\"" + provider + "\"}";
+
+                AgentThinkModelsV1ResponseModelsItem item =
+                        MAPPER.readValue(json, AgentThinkModelsV1ResponseModelsItem.class);
+
+                String roundTripped = MAPPER.writeValueAsString(item);
+                assertThat(roundTripped).as(provider).contains("\"id\":\"model-" + provider + "\"");
+                assertThat(roundTripped).as(provider).contains("\"name\":\"Model " + provider + "\"");
+            }
+        }
+
+        @Test
+        @DisplayName("think models item resolves each provider to its own variant and keeps one provider key")
+        void thinkModelsItemIsDiscriminatedOnProvider() throws Exception {
+            for (String provider :
+                    List.of("open_ai", "anthropic", "groq", "google", "aws_bedrock", "nvidia", "deepgram")) {
+                String json = "{\"id\":\"m\",\"name\":\"n\",\"provider\":\"" + provider + "\"}";
+
+                AgentThinkModelsV1ResponseModelsItem item =
+                        MAPPER.readValue(json, AgentThinkModelsV1ResponseModelsItem.class);
+
+                String variant = item.visit(new AgentThinkModelsV1ResponseModelsItem.Visitor<String>() {
+                    public String visitOpenAi(AgentThinkModelOpenAi v) { return "open_ai"; }
+                    public String visitAnthropic(AgentThinkModelAnthropic v) { return "anthropic"; }
+                    public String visitGoogle(AgentThinkModelGoogle v) { return "google"; }
+                    public String visitGroq(AgentThinkModelGroq v) { return "groq"; }
+                    public String visitAwsBedrock(AgentThinkModelAwsBedrock v) { return "aws_bedrock"; }
+                    public String visitNvidia(AgentThinkModelNvidia v) { return "nvidia"; }
+                    public String visitDeepgram(AgentThinkModelDeepgram v) { return "deepgram"; }
+                    public String _visitUnknown(Object o) { return "unknown"; }
+                });
+
+                assertThat(variant).isEqualTo(provider);
+                String out = MAPPER.writeValueAsString(item);
+                assertThat(out.split("\"provider\"", -1)).as(out).hasSize(2);
+            }
+        }
+
+        @Test
+        @DisplayName("think models response keeps a mixed-provider list in order with typed ids")
+        void thinkModelsResponseMixedProviders() throws Exception {
+            String json = "{\"models\":["
+                    + "{\"id\":\"think-fast\",\"name\":\"Think Fast\",\"provider\":\"deepgram\"},"
+                    + "{\"id\":\"claude-3-5-haiku-latest\",\"name\":\"Haiku\",\"provider\":\"anthropic\"},"
+                    + "{\"id\":\"gpt-5\",\"name\":\"GPT 5\",\"provider\":\"open_ai\"},"
+                    + "{\"id\":\"openai/gpt-oss-20b\",\"name\":\"GPT OSS\",\"provider\":\"groq\"}"
+                    + "]}";
+
+            AgentThinkModelsV1Response response = MAPPER.readValue(json, AgentThinkModelsV1Response.class);
+
+            assertThat(response.getModels()).hasSize(4);
+            assertThat(response.getModels().get(0).isDeepgram()).isTrue();
+            assertThat(response.getModels().get(1).isAnthropic()).isTrue();
+            assertThat(response.getModels().get(2).isOpenAi()).isTrue();
+            assertThat(response.getModels().get(3).isGroq()).isTrue();
+
+            AgentThinkModelDeepgram dg = response.getModels().get(0).getDeepgram().orElseThrow();
+            assertThat(dg.getId()).isEqualTo(AgentThinkModelDeepgramId.THINK_FAST);
+            assertThat(dg.getName()).isEqualTo("Think Fast");
+            // The spec lists a single Groq id, which the generator emits as a literal.
+            AgentThinkModelGroq groq = response.getModels().get(3).getGroq().orElseThrow();
+            assertThat(groq.getId()).isEqualTo("openai/gpt-oss-20b");
+        }
+
+        @Test
+        @DisplayName("think models item keeps an unknown or missing provider payload and does not throw")
+        void thinkModelsItemKeepsUnknownProvider() throws Exception {
+            for (String json : List.of(
+                    "{\"id\":\"x\",\"name\":\"Future\",\"provider\":\"xai\"}",
+                    "{\"id\":\"x\",\"name\":\"NoProvider\"}",
+                    "{\"id\":\"x\",\"name\":\"NumberProvider\",\"provider\":7}",
+                    "{\"id\":\"x\",\"name\":\"NullProvider\",\"provider\":null}")) {
+                AgentThinkModelsV1ResponseModelsItem item =
+                        MAPPER.readValue(json, AgentThinkModelsV1ResponseModelsItem.class);
+                AgentThinkModelsV1ResponseModelsItem again =
+                        MAPPER.readValue(json, AgentThinkModelsV1ResponseModelsItem.class);
+
+                assertThat(item._isUnknown()).as(json).isTrue();
+                @SuppressWarnings("unchecked")
+                Map<String, Object> payload = (Map<String, Object>) item._getUnknown().orElseThrow();
+                assertThatThrownBy(() -> payload.put("x", "y")).as(json).isInstanceOf(UnsupportedOperationException.class);
+                assertThat(item._getUnknown()).as(json).isPresent();
+                assertThat(item).as(json).isEqualTo(again);
+                assertThat(item.hashCode()).as(json).isEqualTo(again.hashCode());
+                assertThat(MAPPER.writeValueAsString(item).split("\"provider\"", -1).length - 1)
+                        .as(json)
+                        .isEqualTo(json.contains("provider") ? 1 : 0);
+                assertThat(MAPPER.readTree(MAPPER.writeValueAsString(item)))
+                        .as(json)
+                        .isEqualTo(MAPPER.readTree(json));
+            }
+        }
+
+        @Test
+        @DisplayName("groq model with a non-literal id serializes a single id key")
+        void groqModelWritesOneIdKey() throws Exception {
+            AgentThinkModelsV1ResponseModelsItem item = MAPPER.readValue(
+                    "{\"id\":\"other/model\",\"name\":\"G\",\"provider\":\"groq\"}",
+                    AgentThinkModelsV1ResponseModelsItem.class);
+
+            String out = MAPPER.writeValueAsString(item);
+
+            assertThat(out.split("\"id\"", -1).length - 1).as(out).isEqualTo(1);
+            assertThat(item.getGroq().orElseThrow().getAdditionalProperties()).doesNotContainKey("id");
+            assertThat(item.getGroq().orElseThrow().getId()).isEqualTo("other/model");
+        }
+
+        @Test
+        @DisplayName("groq model without an id falls back to the spec literal")
+        void groqModelDefaultsId() throws Exception {
+            AgentThinkModelsV1ResponseModelsItem item = MAPPER.readValue(
+                    "{\"name\":\"G\",\"provider\":\"groq\"}", AgentThinkModelsV1ResponseModelsItem.class);
+
+            assertThat(item.getGroq().orElseThrow().getId()).isEqualTo("openai/gpt-oss-20b");
+        }
+
+        @Test
+        @DisplayName("think models Visitor has exactly the seven provider variants")
+        void thinkModelsVisitorArity() {
+            long visitMethods = Arrays.stream(AgentThinkModelsV1ResponseModelsItem.Visitor.class.getMethods())
+                    .filter(m -> m.getName().startsWith("visit") && !m.getName().equals("_visitUnknown"))
+                    .count();
+
+            assertThat(visitMethods).isEqualTo(7);
         }
     }
 }

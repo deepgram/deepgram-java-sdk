@@ -17,16 +17,15 @@ import java.util.Objects;
 import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
-@JsonDeserialize(builder = AgentThinkModelsV1ResponseModelsItemTwo.Builder.class)
-public final class AgentThinkModelsV1ResponseModelsItemTwo {
-    private final AgentThinkModelsV1ResponseModelsItemTwoId id;
+@JsonDeserialize(builder = AgentThinkModelGoogle.Builder.class)
+public final class AgentThinkModelGoogle {
+    private final AgentThinkModelGoogleId id;
 
     private final String name;
 
     private final Map<String, Object> additionalProperties;
 
-    private AgentThinkModelsV1ResponseModelsItemTwo(
-            AgentThinkModelsV1ResponseModelsItemTwoId id, String name, Map<String, Object> additionalProperties) {
+    private AgentThinkModelGoogle(AgentThinkModelGoogleId id, String name, Map<String, Object> additionalProperties) {
         this.id = id;
         this.name = name;
         this.additionalProperties = additionalProperties;
@@ -36,7 +35,7 @@ public final class AgentThinkModelsV1ResponseModelsItemTwo {
      * @return The unique identifier of the Google model
      */
     @JsonProperty("id")
-    public AgentThinkModelsV1ResponseModelsItemTwoId getId() {
+    public AgentThinkModelGoogleId getId() {
         return id;
     }
 
@@ -48,19 +47,10 @@ public final class AgentThinkModelsV1ResponseModelsItemTwo {
         return name;
     }
 
-    /**
-     * @return The provider of the model
-     */
-    @JsonProperty("provider")
-    public String getProvider() {
-        return "google";
-    }
-
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
-        return other instanceof AgentThinkModelsV1ResponseModelsItemTwo
-                && equalTo((AgentThinkModelsV1ResponseModelsItemTwo) other);
+        return other instanceof AgentThinkModelGoogle && equalTo((AgentThinkModelGoogle) other);
     }
 
     @JsonAnyGetter
@@ -68,7 +58,7 @@ public final class AgentThinkModelsV1ResponseModelsItemTwo {
         return this.additionalProperties;
     }
 
-    private boolean equalTo(AgentThinkModelsV1ResponseModelsItemTwo other) {
+    private boolean equalTo(AgentThinkModelGoogle other) {
         return id.equals(other.id) && name.equals(other.name);
     }
 
@@ -90,9 +80,9 @@ public final class AgentThinkModelsV1ResponseModelsItemTwo {
         /**
          * <p>The unique identifier of the Google model</p>
          */
-        NameStage id(@NotNull AgentThinkModelsV1ResponseModelsItemTwoId id);
+        NameStage id(@NotNull AgentThinkModelGoogleId id);
 
-        Builder from(AgentThinkModelsV1ResponseModelsItemTwo other);
+        Builder from(AgentThinkModelGoogle other);
     }
 
     public interface NameStage {
@@ -103,7 +93,7 @@ public final class AgentThinkModelsV1ResponseModelsItemTwo {
     }
 
     public interface _FinalStage {
-        AgentThinkModelsV1ResponseModelsItemTwo build();
+        AgentThinkModelGoogle build();
 
         _FinalStage additionalProperty(String key, Object value);
 
@@ -112,7 +102,7 @@ public final class AgentThinkModelsV1ResponseModelsItemTwo {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder implements IdStage, NameStage, _FinalStage {
-        private AgentThinkModelsV1ResponseModelsItemTwoId id;
+        private AgentThinkModelGoogleId id;
 
         private String name;
 
@@ -122,7 +112,7 @@ public final class AgentThinkModelsV1ResponseModelsItemTwo {
         private Builder() {}
 
         @java.lang.Override
-        public Builder from(AgentThinkModelsV1ResponseModelsItemTwo other) {
+        public Builder from(AgentThinkModelGoogle other) {
             id(other.getId());
             name(other.getName());
             return this;
@@ -134,7 +124,7 @@ public final class AgentThinkModelsV1ResponseModelsItemTwo {
          */
         @java.lang.Override
         @JsonSetter("id")
-        public NameStage id(@NotNull AgentThinkModelsV1ResponseModelsItemTwoId id) {
+        public NameStage id(@NotNull AgentThinkModelGoogleId id) {
             this.id = Objects.requireNonNull(id, "id must not be null");
             return this;
         }
@@ -151,8 +141,8 @@ public final class AgentThinkModelsV1ResponseModelsItemTwo {
         }
 
         @java.lang.Override
-        public AgentThinkModelsV1ResponseModelsItemTwo build() {
-            return new AgentThinkModelsV1ResponseModelsItemTwo(id, name, additionalProperties);
+        public AgentThinkModelGoogle build() {
+            return new AgentThinkModelGoogle(id, name, additionalProperties);
         }
 
         @java.lang.Override

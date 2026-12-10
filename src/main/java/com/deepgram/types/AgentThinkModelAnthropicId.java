@@ -6,18 +6,18 @@ package com.deepgram.types;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
-public final class AgentThinkModelsV1ResponseModelsItemOneId {
-    public static final AgentThinkModelsV1ResponseModelsItemOneId CLAUDE_SONNET420250514 =
-            new AgentThinkModelsV1ResponseModelsItemOneId(Value.CLAUDE_SONNET420250514, "claude-sonnet-4-20250514");
+public final class AgentThinkModelAnthropicId {
+    public static final AgentThinkModelAnthropicId CLAUDE_SONNET420250514 =
+            new AgentThinkModelAnthropicId(Value.CLAUDE_SONNET420250514, "claude-sonnet-4-20250514");
 
-    public static final AgentThinkModelsV1ResponseModelsItemOneId CLAUDE35HAIKU_LATEST =
-            new AgentThinkModelsV1ResponseModelsItemOneId(Value.CLAUDE35HAIKU_LATEST, "claude-3-5-haiku-latest");
+    public static final AgentThinkModelAnthropicId CLAUDE35HAIKU_LATEST =
+            new AgentThinkModelAnthropicId(Value.CLAUDE35HAIKU_LATEST, "claude-3-5-haiku-latest");
 
     private final Value value;
 
     private final String string;
 
-    AgentThinkModelsV1ResponseModelsItemOneId(Value value, String string) {
+    AgentThinkModelAnthropicId(Value value, String string) {
         this.value = value;
         this.string = string;
     }
@@ -35,8 +35,8 @@ public final class AgentThinkModelsV1ResponseModelsItemOneId {
     @java.lang.Override
     public boolean equals(Object other) {
         return (this == other)
-                || (other instanceof AgentThinkModelsV1ResponseModelsItemOneId
-                        && this.string.equals(((AgentThinkModelsV1ResponseModelsItemOneId) other).string));
+                || (other instanceof AgentThinkModelAnthropicId
+                        && this.string.equals(((AgentThinkModelAnthropicId) other).string));
     }
 
     @java.lang.Override
@@ -57,14 +57,14 @@ public final class AgentThinkModelsV1ResponseModelsItemOneId {
     }
 
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
-    public static AgentThinkModelsV1ResponseModelsItemOneId valueOf(String value) {
+    public static AgentThinkModelAnthropicId valueOf(String value) {
         switch (value) {
             case "claude-sonnet-4-20250514":
                 return CLAUDE_SONNET420250514;
             case "claude-3-5-haiku-latest":
                 return CLAUDE35HAIKU_LATEST;
             default:
-                return new AgentThinkModelsV1ResponseModelsItemOneId(Value.UNKNOWN, value);
+                return new AgentThinkModelAnthropicId(Value.UNKNOWN, value);
         }
     }
 

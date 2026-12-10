@@ -17,16 +17,15 @@ import java.util.Objects;
 import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
-@JsonDeserialize(builder = AgentThinkModelsV1ResponseModelsItemZero.Builder.class)
-public final class AgentThinkModelsV1ResponseModelsItemZero {
-    private final AgentThinkModelsV1ResponseModelsItemZeroId id;
+@JsonDeserialize(builder = AgentThinkModelOpenAi.Builder.class)
+public final class AgentThinkModelOpenAi {
+    private final AgentThinkModelOpenAiId id;
 
     private final String name;
 
     private final Map<String, Object> additionalProperties;
 
-    private AgentThinkModelsV1ResponseModelsItemZero(
-            AgentThinkModelsV1ResponseModelsItemZeroId id, String name, Map<String, Object> additionalProperties) {
+    private AgentThinkModelOpenAi(AgentThinkModelOpenAiId id, String name, Map<String, Object> additionalProperties) {
         this.id = id;
         this.name = name;
         this.additionalProperties = additionalProperties;
@@ -36,7 +35,7 @@ public final class AgentThinkModelsV1ResponseModelsItemZero {
      * @return The unique identifier of the OpenAI model
      */
     @JsonProperty("id")
-    public AgentThinkModelsV1ResponseModelsItemZeroId getId() {
+    public AgentThinkModelOpenAiId getId() {
         return id;
     }
 
@@ -48,19 +47,10 @@ public final class AgentThinkModelsV1ResponseModelsItemZero {
         return name;
     }
 
-    /**
-     * @return The provider of the model
-     */
-    @JsonProperty("provider")
-    public String getProvider() {
-        return "open_ai";
-    }
-
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
-        return other instanceof AgentThinkModelsV1ResponseModelsItemZero
-                && equalTo((AgentThinkModelsV1ResponseModelsItemZero) other);
+        return other instanceof AgentThinkModelOpenAi && equalTo((AgentThinkModelOpenAi) other);
     }
 
     @JsonAnyGetter
@@ -68,7 +58,7 @@ public final class AgentThinkModelsV1ResponseModelsItemZero {
         return this.additionalProperties;
     }
 
-    private boolean equalTo(AgentThinkModelsV1ResponseModelsItemZero other) {
+    private boolean equalTo(AgentThinkModelOpenAi other) {
         return id.equals(other.id) && name.equals(other.name);
     }
 
@@ -90,9 +80,9 @@ public final class AgentThinkModelsV1ResponseModelsItemZero {
         /**
          * <p>The unique identifier of the OpenAI model</p>
          */
-        NameStage id(@NotNull AgentThinkModelsV1ResponseModelsItemZeroId id);
+        NameStage id(@NotNull AgentThinkModelOpenAiId id);
 
-        Builder from(AgentThinkModelsV1ResponseModelsItemZero other);
+        Builder from(AgentThinkModelOpenAi other);
     }
 
     public interface NameStage {
@@ -103,7 +93,7 @@ public final class AgentThinkModelsV1ResponseModelsItemZero {
     }
 
     public interface _FinalStage {
-        AgentThinkModelsV1ResponseModelsItemZero build();
+        AgentThinkModelOpenAi build();
 
         _FinalStage additionalProperty(String key, Object value);
 
@@ -112,7 +102,7 @@ public final class AgentThinkModelsV1ResponseModelsItemZero {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder implements IdStage, NameStage, _FinalStage {
-        private AgentThinkModelsV1ResponseModelsItemZeroId id;
+        private AgentThinkModelOpenAiId id;
 
         private String name;
 
@@ -122,7 +112,7 @@ public final class AgentThinkModelsV1ResponseModelsItemZero {
         private Builder() {}
 
         @java.lang.Override
-        public Builder from(AgentThinkModelsV1ResponseModelsItemZero other) {
+        public Builder from(AgentThinkModelOpenAi other) {
             id(other.getId());
             name(other.getName());
             return this;
@@ -134,7 +124,7 @@ public final class AgentThinkModelsV1ResponseModelsItemZero {
          */
         @java.lang.Override
         @JsonSetter("id")
-        public NameStage id(@NotNull AgentThinkModelsV1ResponseModelsItemZeroId id) {
+        public NameStage id(@NotNull AgentThinkModelOpenAiId id) {
             this.id = Objects.requireNonNull(id, "id must not be null");
             return this;
         }
@@ -151,8 +141,8 @@ public final class AgentThinkModelsV1ResponseModelsItemZero {
         }
 
         @java.lang.Override
-        public AgentThinkModelsV1ResponseModelsItemZero build() {
-            return new AgentThinkModelsV1ResponseModelsItemZero(id, name, additionalProperties);
+        public AgentThinkModelOpenAi build() {
+            return new AgentThinkModelOpenAi(id, name, additionalProperties);
         }
 
         @java.lang.Override

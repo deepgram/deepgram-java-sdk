@@ -6,36 +6,31 @@ package com.deepgram.types;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
-public final class AgentThinkModelsV1ResponseModelsItemZeroId {
-    public static final AgentThinkModelsV1ResponseModelsItemZeroId GPT5MINI =
-            new AgentThinkModelsV1ResponseModelsItemZeroId(Value.GPT5MINI, "gpt-5-mini");
+public final class AgentThinkModelOpenAiId {
+    public static final AgentThinkModelOpenAiId GPT5MINI = new AgentThinkModelOpenAiId(Value.GPT5MINI, "gpt-5-mini");
 
-    public static final AgentThinkModelsV1ResponseModelsItemZeroId GPT41NANO =
-            new AgentThinkModelsV1ResponseModelsItemZeroId(Value.GPT41NANO, "gpt-4.1-nano");
+    public static final AgentThinkModelOpenAiId GPT41NANO =
+            new AgentThinkModelOpenAiId(Value.GPT41NANO, "gpt-4.1-nano");
 
-    public static final AgentThinkModelsV1ResponseModelsItemZeroId GPT4O_MINI =
-            new AgentThinkModelsV1ResponseModelsItemZeroId(Value.GPT4O_MINI, "gpt-4o-mini");
+    public static final AgentThinkModelOpenAiId GPT4O_MINI =
+            new AgentThinkModelOpenAiId(Value.GPT4O_MINI, "gpt-4o-mini");
 
-    public static final AgentThinkModelsV1ResponseModelsItemZeroId GPT41MINI =
-            new AgentThinkModelsV1ResponseModelsItemZeroId(Value.GPT41MINI, "gpt-4.1-mini");
+    public static final AgentThinkModelOpenAiId GPT41MINI =
+            new AgentThinkModelOpenAiId(Value.GPT41MINI, "gpt-4.1-mini");
 
-    public static final AgentThinkModelsV1ResponseModelsItemZeroId GPT5 =
-            new AgentThinkModelsV1ResponseModelsItemZeroId(Value.GPT5, "gpt-5");
+    public static final AgentThinkModelOpenAiId GPT5 = new AgentThinkModelOpenAiId(Value.GPT5, "gpt-5");
 
-    public static final AgentThinkModelsV1ResponseModelsItemZeroId GPT4O =
-            new AgentThinkModelsV1ResponseModelsItemZeroId(Value.GPT4O, "gpt-4o");
+    public static final AgentThinkModelOpenAiId GPT4O = new AgentThinkModelOpenAiId(Value.GPT4O, "gpt-4o");
 
-    public static final AgentThinkModelsV1ResponseModelsItemZeroId GPT5NANO =
-            new AgentThinkModelsV1ResponseModelsItemZeroId(Value.GPT5NANO, "gpt-5-nano");
+    public static final AgentThinkModelOpenAiId GPT5NANO = new AgentThinkModelOpenAiId(Value.GPT5NANO, "gpt-5-nano");
 
-    public static final AgentThinkModelsV1ResponseModelsItemZeroId GPT41 =
-            new AgentThinkModelsV1ResponseModelsItemZeroId(Value.GPT41, "gpt-4.1");
+    public static final AgentThinkModelOpenAiId GPT41 = new AgentThinkModelOpenAiId(Value.GPT41, "gpt-4.1");
 
     private final Value value;
 
     private final String string;
 
-    AgentThinkModelsV1ResponseModelsItemZeroId(Value value, String string) {
+    AgentThinkModelOpenAiId(Value value, String string) {
         this.value = value;
         this.string = string;
     }
@@ -53,8 +48,8 @@ public final class AgentThinkModelsV1ResponseModelsItemZeroId {
     @java.lang.Override
     public boolean equals(Object other) {
         return (this == other)
-                || (other instanceof AgentThinkModelsV1ResponseModelsItemZeroId
-                        && this.string.equals(((AgentThinkModelsV1ResponseModelsItemZeroId) other).string));
+                || (other instanceof AgentThinkModelOpenAiId
+                        && this.string.equals(((AgentThinkModelOpenAiId) other).string));
     }
 
     @java.lang.Override
@@ -87,7 +82,7 @@ public final class AgentThinkModelsV1ResponseModelsItemZeroId {
     }
 
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
-    public static AgentThinkModelsV1ResponseModelsItemZeroId valueOf(String value) {
+    public static AgentThinkModelOpenAiId valueOf(String value) {
         switch (value) {
             case "gpt-5-mini":
                 return GPT5MINI;
@@ -106,7 +101,7 @@ public final class AgentThinkModelsV1ResponseModelsItemZeroId {
             case "gpt-4.1":
                 return GPT41;
             default:
-                return new AgentThinkModelsV1ResponseModelsItemZeroId(Value.UNKNOWN, value);
+                return new AgentThinkModelOpenAiId(Value.UNKNOWN, value);
         }
     }
 

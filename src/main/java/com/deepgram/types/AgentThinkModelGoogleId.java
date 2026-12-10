@@ -6,21 +6,21 @@ package com.deepgram.types;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
-public final class AgentThinkModelsV1ResponseModelsItemTwoId {
-    public static final AgentThinkModelsV1ResponseModelsItemTwoId GEMINI20FLASH_LITE =
-            new AgentThinkModelsV1ResponseModelsItemTwoId(Value.GEMINI20FLASH_LITE, "gemini-2.0-flash-lite");
+public final class AgentThinkModelGoogleId {
+    public static final AgentThinkModelGoogleId GEMINI20FLASH_LITE =
+            new AgentThinkModelGoogleId(Value.GEMINI20FLASH_LITE, "gemini-2.0-flash-lite");
 
-    public static final AgentThinkModelsV1ResponseModelsItemTwoId GEMINI25FLASH =
-            new AgentThinkModelsV1ResponseModelsItemTwoId(Value.GEMINI25FLASH, "gemini-2.5-flash");
+    public static final AgentThinkModelGoogleId GEMINI25FLASH =
+            new AgentThinkModelGoogleId(Value.GEMINI25FLASH, "gemini-2.5-flash");
 
-    public static final AgentThinkModelsV1ResponseModelsItemTwoId GEMINI20FLASH =
-            new AgentThinkModelsV1ResponseModelsItemTwoId(Value.GEMINI20FLASH, "gemini-2.0-flash");
+    public static final AgentThinkModelGoogleId GEMINI20FLASH =
+            new AgentThinkModelGoogleId(Value.GEMINI20FLASH, "gemini-2.0-flash");
 
     private final Value value;
 
     private final String string;
 
-    AgentThinkModelsV1ResponseModelsItemTwoId(Value value, String string) {
+    AgentThinkModelGoogleId(Value value, String string) {
         this.value = value;
         this.string = string;
     }
@@ -38,8 +38,8 @@ public final class AgentThinkModelsV1ResponseModelsItemTwoId {
     @java.lang.Override
     public boolean equals(Object other) {
         return (this == other)
-                || (other instanceof AgentThinkModelsV1ResponseModelsItemTwoId
-                        && this.string.equals(((AgentThinkModelsV1ResponseModelsItemTwoId) other).string));
+                || (other instanceof AgentThinkModelGoogleId
+                        && this.string.equals(((AgentThinkModelGoogleId) other).string));
     }
 
     @java.lang.Override
@@ -62,7 +62,7 @@ public final class AgentThinkModelsV1ResponseModelsItemTwoId {
     }
 
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
-    public static AgentThinkModelsV1ResponseModelsItemTwoId valueOf(String value) {
+    public static AgentThinkModelGoogleId valueOf(String value) {
         switch (value) {
             case "gemini-2.0-flash-lite":
                 return GEMINI20FLASH_LITE;
@@ -71,7 +71,7 @@ public final class AgentThinkModelsV1ResponseModelsItemTwoId {
             case "gemini-2.0-flash":
                 return GEMINI20FLASH;
             default:
-                return new AgentThinkModelsV1ResponseModelsItemTwoId(Value.UNKNOWN, value);
+                return new AgentThinkModelGoogleId(Value.UNKNOWN, value);
         }
     }
 

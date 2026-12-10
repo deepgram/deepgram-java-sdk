@@ -6,10 +6,10 @@ package com.deepgram.types;
 import com.deepgram.core.ObjectMappers;
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import java.util.HashMap;
 import java.util.Map;
@@ -17,23 +17,29 @@ import java.util.Objects;
 import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
-@JsonDeserialize(builder = AgentThinkModelsV1ResponseModelsItemThree.Builder.class)
-public final class AgentThinkModelsV1ResponseModelsItemThree {
+@JsonDeserialize(builder = AgentThinkModelGroq.Builder.class)
+public final class AgentThinkModelGroq {
+    private static final String DEFAULT_ID = "openai/gpt-oss-20b";
+
+    private final String id;
+
     private final String name;
 
     private final Map<String, Object> additionalProperties;
 
-    private AgentThinkModelsV1ResponseModelsItemThree(String name, Map<String, Object> additionalProperties) {
+    private AgentThinkModelGroq(String id, String name, Map<String, Object> additionalProperties) {
+        this.id = id;
         this.name = name;
         this.additionalProperties = additionalProperties;
     }
 
     /**
-     * @return The unique identifier of the Groq model
+     * @return The unique identifier of the Groq model, as sent by the API. Falls back to
+     *     {@code openai/gpt-oss-20b}, the only id the spec lists for Groq, when the payload has none.
      */
     @JsonProperty("id")
     public String getId() {
-        return "openai/gpt-oss-20b";
+        return id != null ? id : DEFAULT_ID;
     }
 
     /**
@@ -44,19 +50,10 @@ public final class AgentThinkModelsV1ResponseModelsItemThree {
         return name;
     }
 
-    /**
-     * @return The provider of the model
-     */
-    @JsonProperty("provider")
-    public String getProvider() {
-        return "groq";
-    }
-
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
-        return other instanceof AgentThinkModelsV1ResponseModelsItemThree
-                && equalTo((AgentThinkModelsV1ResponseModelsItemThree) other);
+        return other instanceof AgentThinkModelGroq && equalTo((AgentThinkModelGroq) other);
     }
 
     @JsonAnyGetter
@@ -64,13 +61,13 @@ public final class AgentThinkModelsV1ResponseModelsItemThree {
         return this.additionalProperties;
     }
 
-    private boolean equalTo(AgentThinkModelsV1ResponseModelsItemThree other) {
-        return name.equals(other.name);
+    private boolean equalTo(AgentThinkModelGroq other) {
+        return getId().equals(other.getId()) && name.equals(other.name);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.name);
+        return Objects.hash(getId(), this.name);
     }
 
     @java.lang.Override
@@ -88,19 +85,23 @@ public final class AgentThinkModelsV1ResponseModelsItemThree {
          */
         _FinalStage name(@NotNull String name);
 
-        Builder from(AgentThinkModelsV1ResponseModelsItemThree other);
+        Builder from(AgentThinkModelGroq other);
     }
 
     public interface _FinalStage {
-        AgentThinkModelsV1ResponseModelsItemThree build();
+        AgentThinkModelGroq build();
 
         _FinalStage additionalProperty(String key, Object value);
 
         _FinalStage additionalProperties(Map<String, Object> additionalProperties);
     }
 
-    @JsonIgnoreProperties(ignoreUnknown = true)
+    // Manual patch (see AGENTS.md): `id` is a generated literal with no builder setter, so a different wire id
+    // would land in additionalProperties, be serialized twice, and getId() would report the wrong model. The
+    // builder captures it instead and getId() falls back to the literal only when it is absent.
     public static final class Builder implements NameStage, _FinalStage {
+        private String id;
+
         private String name;
 
         @JsonAnySetter
@@ -109,8 +110,15 @@ public final class AgentThinkModelsV1ResponseModelsItemThree {
         private Builder() {}
 
         @java.lang.Override
-        public Builder from(AgentThinkModelsV1ResponseModelsItemThree other) {
+        public Builder from(AgentThinkModelGroq other) {
+            id(other.getId());
             name(other.getName());
+            return this;
+        }
+
+        @JsonSetter(value = "id", nulls = Nulls.SKIP)
+        public Builder id(String id) {
+            this.id = id;
             return this;
         }
 
@@ -126,8 +134,8 @@ public final class AgentThinkModelsV1ResponseModelsItemThree {
         }
 
         @java.lang.Override
-        public AgentThinkModelsV1ResponseModelsItemThree build() {
-            return new AgentThinkModelsV1ResponseModelsItemThree(name, additionalProperties);
+        public AgentThinkModelGroq build() {
+            return new AgentThinkModelGroq(id, name, additionalProperties);
         }
 
         @java.lang.Override

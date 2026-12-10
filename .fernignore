@@ -80,18 +80,6 @@ src/main/java/com/deepgram/types/ThinkSettingsV1Provider.java
 # Retains the previous public PhoneLLM constant spelling after Fern removed the underscore before 2.
 src/main/java/com/deepgram/types/DeepgramThinkProviderModel.java
 
-# Restores the FLUX_RENEE_EN constant that generator 4.18.0 dropped. The voice is live:
-# POST /v2/speak?model=flux-renee-en returns 200 with valid audio, and the name resolves in the
-# server's model registry (an invented flux-* name is rejected with INVALID_QUERY_PARAMETER), so the
-# removal is a spec regression, not a retirement. Dropping the constant would break 0.8.0 callers
-# for no reason. Remove the patch and unfreeze once the spec lists the voice again.
-#
-# WARNING: unlike the other temporarily frozen files, this one receives frequent *additive* spec
-# changes -- 4.18.0 alone added 25 constants. On the next regen do NOT restore the .bak wholesale:
-# diff it against the newly generated file, carry forward every new voice, and re-apply only the
-# FLUX_RENEE_EN touchpoints (constant, Value enum, visit() case, valueOf() case, Visitor method).
-src/main/java/com/deepgram/types/DeepgramModel.java
-
 # Manual equals/hashCode contract fix: Fern generates equals() (all instances equal) but no
 # hashCode() for fields-less message types, violating the Object contract. We add a consistent
 # hashCode() to each. Unfreeze and drop these patches once the generator emits a matching
@@ -117,10 +105,20 @@ src/main/java/com/deepgram/resources/agent/v1/types/AgentV1ThinkLiveUpdated.java
 # to an unknown variant carrying null — getProvider() returns null and re-serialization emits
 # {"provider":null}, silently dropping the caller's provider on the wire. Patched to
 # defaultImpl = V2Value on each. Guarded by AgentSettingsProviderDefaultTest. Unfreeze and drop once
-# the generator stops defaulting unions to the empty _UnknownValue (tracked as an upstream Fern request).
+# the generator stops defaulting unions to the empty _UnknownValue (tracked upstream: https://github.com/fern-api/fern/issues/18972).
 src/main/java/com/deepgram/resources/agent/v1/types/AgentV1UpdateListenListenProvider.java
 src/main/java/com/deepgram/resources/agent/v1/types/AgentV1SettingsAgentListenProvider.java
 src/main/java/com/deepgram/resources/agent/v1/types/AgentV1SettingsAgentContextListenProvider.java
+
+# Think models union: Fern's empty-bodied _UnknownValue discards the payload of a provider the SDK does not model
+# (re-serializes as null; equals() and _getUnknown() throw NullPointerException). Patched to keep the raw JSON object.
+# Guarded by RegenTypesTest. Unfreeze once the generator stops emitting an empty _UnknownValue (tracked upstream: https://github.com/fern-api/fern/issues/18972).
+src/main/java/com/deepgram/types/AgentThinkModelsV1ResponseModelsItem.java
+
+# Groq think model: the spec lists one id, which Fern emits as a literal getter with no builder setter, so a
+# different wire id was captured by the any-setter and serialized a second time. Patched so the builder captures `id` and getId() falls back to the literal.
+# Guarded by RegenTypesTest. Unfreeze once the spec models the id as a free string (docs #1435 lists a single Groq id) or the generator handles it.
+src/main/java/com/deepgram/types/AgentThinkModelGroq.java
 
 # Preserve binary-compatible Visitor implementations from before this generated enum added
 # CONTROL_COMBINATION_INVALID. The default method routes old visitors through visitUnknown.
