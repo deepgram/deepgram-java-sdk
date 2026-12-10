@@ -105,14 +105,14 @@ src/main/java/com/deepgram/resources/agent/v1/types/AgentV1ThinkLiveUpdated.java
 # to an unknown variant carrying null — getProvider() returns null and re-serialization emits
 # {"provider":null}, silently dropping the caller's provider on the wire. Patched to
 # defaultImpl = V2Value on each. Guarded by AgentSettingsProviderDefaultTest. Unfreeze and drop once
-# the generator stops defaulting unions to the empty _UnknownValue (tracked as an upstream Fern request).
+# the generator stops defaulting unions to the empty _UnknownValue (tracked upstream: https://github.com/fern-api/fern/issues/18972).
 src/main/java/com/deepgram/resources/agent/v1/types/AgentV1UpdateListenListenProvider.java
 src/main/java/com/deepgram/resources/agent/v1/types/AgentV1SettingsAgentListenProvider.java
 src/main/java/com/deepgram/resources/agent/v1/types/AgentV1SettingsAgentContextListenProvider.java
 
 # Think models union: Fern's empty-bodied _UnknownValue discards the payload of a provider the SDK does not model
 # (re-serializes as null; equals() and _getUnknown() throw NullPointerException). Patched to keep the raw JSON object.
-# Guarded by RegenTypesTest. Unfreeze once the generator stops emitting an empty _UnknownValue (tracked as an upstream Fern request).
+# Guarded by RegenTypesTest. Unfreeze once the generator stops emitting an empty _UnknownValue (tracked upstream: https://github.com/fern-api/fern/issues/18972).
 src/main/java/com/deepgram/types/AgentThinkModelsV1ResponseModelsItem.java
 
 # Groq think model: the spec lists one id, which Fern emits as a literal getter with no builder setter, so a
