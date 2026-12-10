@@ -4,7 +4,7 @@ This guide covers the breaking changes in Deepgram Java SDK `0.13.0`. Three area
 
 - Voice Agent input encodings: seven values the API already rejects are removed.
 - Think model list items: each model is now typed by its real provider.
-- Flux TTS voices: 105 new voice constants, which adds methods to `DeepgramModel.Visitor`.
+- Deepgram Flux TTS voices: 105 new voice constants, which adds methods to `DeepgramModel.Visitor`.
 
 ## Update the dependency
 
@@ -113,7 +113,7 @@ for (AgentThinkModelsV1ResponseModelsItem item : response.getModels()) {
 
 ## Flux TTS voices
 
-`DeepgramModel` adds 105 Flux TTS voice constants, such as `DeepgramModel.FLUX_AISHA_EN`. No constants are removed.
+`DeepgramModel` adds 105 Flux TTS voice constants, such as `DeepgramModel.FLUX_AISHA_EN`. No constants are removed. `FLUX_RENEE_EN` is no longer `@Deprecated`.
 
 If you implement `DeepgramModel.Visitor`, add the 105 new `visit` methods (for example `visitFluxAishaEn()`), or your class stops compiling.
 

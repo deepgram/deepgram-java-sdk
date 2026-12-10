@@ -49,10 +49,10 @@ public final class AgentThinkModelsV1ResponseModelsItem {
             JsonNode node = p.readValueAsTree();
             JsonNode provider = node.isObject() ? node.get("provider") : null;
             if (provider != null && !provider.isTextual()) {
-                Map<String, Object> raw = p.getCodec().treeToValue(node, Map.class);
+                Map<String, Object> raw = ctxt.readTreeAsValue(node, Map.class);
                 return new AgentThinkModelsV1ResponseModelsItem(new _UnknownValue(raw));
             }
-            return new AgentThinkModelsV1ResponseModelsItem(p.getCodec().treeToValue(node, Value.class));
+            return new AgentThinkModelsV1ResponseModelsItem(ctxt.readTreeAsValue(node, Value.class));
         }
     }
 
@@ -547,6 +547,7 @@ public final class AgentThinkModelsV1ResponseModelsItem {
 
         @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
         private _UnknownValue(Map<String, Object> value) {
+            // Top-level unmodifiable only: nested objects and lists are shared with the parsed payload.
             this.value = value == null ? null : Collections.unmodifiableMap(new LinkedHashMap<>(value));
         }
 

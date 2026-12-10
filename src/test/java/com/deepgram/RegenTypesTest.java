@@ -827,9 +827,7 @@ public class RegenTypesTest {
                         MAPPER.readValue(json, AgentThinkModelsV1ResponseModelsItem.class);
 
                 String roundTripped = MAPPER.writeValueAsString(item);
-                // Groq's id is a generated literal, so it always serializes as that constant.
-                String expectedId = provider.equals("groq") ? "openai/gpt-oss-20b" : "model-" + provider;
-                assertThat(roundTripped).as(provider).contains("\"id\":\"" + expectedId + "\"");
+                assertThat(roundTripped).as(provider).contains("\"id\":\"model-" + provider + "\"");
                 assertThat(roundTripped).as(provider).contains("\"name\":\"Model " + provider + "\"");
             }
         }
@@ -927,6 +925,16 @@ public class RegenTypesTest {
 
             assertThat(out.split("\"id\"", -1).length - 1).as(out).isEqualTo(1);
             assertThat(item.getGroq().orElseThrow().getAdditionalProperties()).doesNotContainKey("id");
+            assertThat(item.getGroq().orElseThrow().getId()).isEqualTo("other/model");
+        }
+
+        @Test
+        @DisplayName("groq model without an id falls back to the spec literal")
+        void groqModelDefaultsId() throws Exception {
+            AgentThinkModelsV1ResponseModelsItem item = MAPPER.readValue(
+                    "{\"name\":\"G\",\"provider\":\"groq\"}", AgentThinkModelsV1ResponseModelsItem.class);
+
+            assertThat(item.getGroq().orElseThrow().getId()).isEqualTo("openai/gpt-oss-20b");
         }
 
         @Test
