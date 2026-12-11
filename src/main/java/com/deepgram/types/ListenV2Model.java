@@ -7,10 +7,25 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 public final class ListenV2Model {
+    // Manual patch (see AGENTS.md): the versioned Flux models are backed by Value.UNKNOWN instead of new
+    // Value constants, so exhaustive switches over getEnumValue() and existing Visitor implementations
+    // compiled against earlier releases keep working. They visit through visitUnknown(<wire value>).
+    public static final ListenV2Model FLUX_GENERAL_EN_V15 =
+            new ListenV2Model(Value.UNKNOWN, "flux-general-en-v1.5");
+
     public static final ListenV2Model FLUX_GENERAL_EN = new ListenV2Model(Value.FLUX_GENERAL_EN, "flux-general-en");
 
     public static final ListenV2Model FLUX_GENERAL_MULTI =
             new ListenV2Model(Value.FLUX_GENERAL_MULTI, "flux-general-multi");
+
+    public static final ListenV2Model FLUX_GENERAL_EN_V10 =
+            new ListenV2Model(Value.UNKNOWN, "flux-general-en-v1.0");
+
+    public static final ListenV2Model FLUX_GENERAL_MULTI_V10 =
+            new ListenV2Model(Value.UNKNOWN, "flux-general-multi-v1.0");
+
+    public static final ListenV2Model FLUX_GENERAL_MULTI_V15 =
+            new ListenV2Model(Value.UNKNOWN, "flux-general-multi-v1.5");
 
     private final Value value;
 
@@ -57,10 +72,18 @@ public final class ListenV2Model {
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public static ListenV2Model valueOf(String value) {
         switch (value) {
+            case "flux-general-en-v1.5":
+                return FLUX_GENERAL_EN_V15;
             case "flux-general-en":
                 return FLUX_GENERAL_EN;
             case "flux-general-multi":
                 return FLUX_GENERAL_MULTI;
+            case "flux-general-en-v1.0":
+                return FLUX_GENERAL_EN_V10;
+            case "flux-general-multi-v1.0":
+                return FLUX_GENERAL_MULTI_V10;
+            case "flux-general-multi-v1.5":
+                return FLUX_GENERAL_MULTI_V15;
             default:
                 return new ListenV2Model(Value.UNKNOWN, value);
         }

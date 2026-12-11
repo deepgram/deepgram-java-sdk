@@ -25,6 +25,8 @@ import com.deepgram.resources.listen.v1.types.ListenV1ResultsChannelAlternatives
 import com.deepgram.resources.listen.v1.types.ListenV1ResultsMetadata;
 import com.deepgram.resources.listen.v1.websocket.V1ConnectOptions;
 import com.deepgram.resources.listen.v2.types.ListenV2CloseStream;
+import com.deepgram.resources.listen.v2.types.ListenV2Connected;
+import com.deepgram.resources.listen.v2.types.ListenV2ConnectedModelInfoItem;
 import com.deepgram.resources.listen.v2.types.ListenV2ForceEndTurn;
 import com.deepgram.resources.listen.v2.types.ListenV2TurnInfo;
 import com.deepgram.resources.listen.v2.types.ListenV2TurnInfoEvent;
@@ -56,6 +58,7 @@ import com.deepgram.types.ListenV1LanguageHint;
 import com.deepgram.types.ListenV1ResponseMetadata;
 import com.deepgram.types.ListenV1ResponseResultsChannelsItemAlternativesItem;
 import com.deepgram.types.ListenV1ResponseResultsChannelsItemAlternativesItemWordsItem;
+import com.deepgram.types.ListenV2Model;
 import com.deepgram.types.ListenV2Redact;
 import com.deepgram.types.SharedIntents;
 import com.deepgram.types.SharedTopics;
@@ -669,6 +672,97 @@ public class RegenTypesTest {
             });
         }
 
+    }
+
+    @Nested
+    @DisplayName("2026-12-11 Listen V2 versioned model compatibility")
+    class ListenV2VersionedModelCompatibility {
+
+        @Test
+        @DisplayName("versioned Flux models route through visitUnknown with their wire value")
+        void versionedModelsUseUnknownVisitorMethod() {
+            ListenV2Model.Visitor<String> visitor = new ListenV2Model.Visitor<>() {
+                @Override
+                public String visitFluxGeneralEn() {
+                    return "flux-general-en";
+                }
+
+                @Override
+                public String visitFluxGeneralMulti() {
+                    return "flux-general-multi";
+                }
+
+                @Override
+                public String visitUnknown(String unknownType) {
+                    return "unknown:" + unknownType;
+                }
+            };
+
+            assertThat(ListenV2Model.FLUX_GENERAL_EN_V10.visit(visitor)).isEqualTo("unknown:flux-general-en-v1.0");
+            assertThat(ListenV2Model.FLUX_GENERAL_EN_V15.visit(visitor)).isEqualTo("unknown:flux-general-en-v1.5");
+            assertThat(ListenV2Model.FLUX_GENERAL_MULTI_V10.visit(visitor))
+                    .isEqualTo("unknown:flux-general-multi-v1.0");
+            assertThat(ListenV2Model.FLUX_GENERAL_MULTI_V15.visit(visitor))
+                    .isEqualTo("unknown:flux-general-multi-v1.5");
+            assertThat(ListenV2Model.FLUX_GENERAL_EN.visit(visitor)).isEqualTo("flux-general-en");
+        }
+
+        @Test
+        @DisplayName("versioned Flux models add no Value constants, so exhaustive enum switches keep compiling")
+        void versionedModelsKeepValueEnumUnchanged() {
+            assertThat(ListenV2Model.Value.values())
+                    .containsExactly(
+                            ListenV2Model.Value.FLUX_GENERAL_EN,
+                            ListenV2Model.Value.FLUX_GENERAL_MULTI,
+                            ListenV2Model.Value.UNKNOWN);
+            assertThat(ListenV2Model.FLUX_GENERAL_EN_V15.getEnumValue()).isEqualTo(ListenV2Model.Value.UNKNOWN);
+            assertThat(ListenV2Model.valueOf("flux-general-en-v1.5")).isSameAs(ListenV2Model.FLUX_GENERAL_EN_V15);
+            assertThat(ListenV2Model.valueOf("flux-general-en-v1.5").toString()).isEqualTo("flux-general-en-v1.5");
+        }
+
+        @Test
+        @DisplayName("Connected modelInfo builder methods stay default for existing stage implementations")
+        void connectedModelInfoMethodsRemainDefault() throws Exception {
+            assertThat(ListenV2Connected._FinalStage.class
+                            .getMethod("modelInfo", List.class)
+                            .isDefault())
+                    .isTrue();
+            assertThat(ListenV2Connected._FinalStage.class
+                            .getMethod("addModelInfo", ListenV2ConnectedModelInfoItem.class)
+                            .isDefault())
+                    .isTrue();
+            assertThat(ListenV2Connected._FinalStage.class
+                            .getMethod("addAllModelInfo", List.class)
+                            .isDefault())
+                    .isTrue();
+        }
+
+        @Test
+        @DisplayName("Connected model_info is a required list, empty when the server omits it")
+        void connectedModelInfoIsRequiredList() throws Exception {
+            assertThat(ListenV2Connected.class.getMethod("getModelInfo").getReturnType())
+                    .isEqualTo(List.class);
+
+            ListenV2Connected parsed = MAPPER.readValue(
+                    "{\"type\":\"Connected\",\"request_id\":\"r1\",\"sequence_id\":0}", ListenV2Connected.class);
+
+            assertThat(parsed.getModelInfo()).isEmpty();
+        }
+
+        @Test
+        @DisplayName("Connected model_info round-trips with a resolved versioned model")
+        void connectedModelInfoRoundTrips() throws Exception {
+            String json = "{\"type\":\"Connected\",\"request_id\":\"r1\",\"sequence_id\":0,"
+                    + "\"model_info\":[{\"uuid\":\"u1\",\"name\":\"flux-general-en-v1.5\"}]}";
+
+            ListenV2Connected parsed = MAPPER.readValue(json, ListenV2Connected.class);
+
+            assertThat(parsed.getModelInfo())
+                    .singleElement()
+                    .satisfies(item -> assertThat(item.getName()).isEqualTo("flux-general-en-v1.5"));
+            assertThat(MAPPER.readValue(MAPPER.writeValueAsString(parsed), ListenV2Connected.class))
+                    .isEqualTo(parsed);
+        }
     }
 
     @Nested

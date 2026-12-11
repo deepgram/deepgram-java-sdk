@@ -10,8 +10,11 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import org.jetbrains.annotations.NotNull;
@@ -23,11 +26,18 @@ public final class ListenV2Connected {
 
     private final int sequenceId;
 
+    private final List<ListenV2ConnectedModelInfoItem> modelInfo;
+
     private final Map<String, Object> additionalProperties;
 
-    private ListenV2Connected(String requestId, int sequenceId, Map<String, Object> additionalProperties) {
+    private ListenV2Connected(
+            String requestId,
+            int sequenceId,
+            List<ListenV2ConnectedModelInfoItem> modelInfo,
+            Map<String, Object> additionalProperties) {
         this.requestId = requestId;
         this.sequenceId = sequenceId;
+        this.modelInfo = modelInfo;
         this.additionalProperties = additionalProperties;
     }
 
@@ -57,6 +67,18 @@ public final class ListenV2Connected {
         return sequenceId;
     }
 
+    /**
+     * @return The models serving this request. When you request a bare model name,
+     * such as <code>flux-general-en</code>, this reports the exact versioned model
+     * that served the stream. Empty when the server sends no model information.
+     */
+    // Manual patch (see AGENTS.md): the spec marks model_info optional, but the Java SDK models it as a required
+    // list so callers get List rather than Optional<List>. A payload without it yields an empty list.
+    @JsonProperty("model_info")
+    public List<ListenV2ConnectedModelInfoItem> getModelInfo() {
+        return modelInfo;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -69,12 +91,12 @@ public final class ListenV2Connected {
     }
 
     private boolean equalTo(ListenV2Connected other) {
-        return requestId.equals(other.requestId) && sequenceId == other.sequenceId;
+        return requestId.equals(other.requestId) && sequenceId == other.sequenceId && modelInfo.equals(other.modelInfo);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.requestId, this.sequenceId);
+        return Objects.hash(this.requestId, this.sequenceId, this.modelInfo);
     }
 
     @java.lang.Override
@@ -110,6 +132,23 @@ public final class ListenV2Connected {
         _FinalStage additionalProperty(String key, Object value);
 
         _FinalStage additionalProperties(Map<String, Object> additionalProperties);
+
+        /**
+         * <p>The models serving this request. When you request a bare model name,
+         * such as <code>flux-general-en</code>, this reports the exact versioned model
+         * that served the stream. Empty when the server sends no model information.</p>
+         */
+        default _FinalStage modelInfo(List<ListenV2ConnectedModelInfoItem> modelInfo) {
+            return this;
+        }
+
+        default _FinalStage addModelInfo(ListenV2ConnectedModelInfoItem modelInfo) {
+            return this;
+        }
+
+        default _FinalStage addAllModelInfo(List<ListenV2ConnectedModelInfoItem> modelInfo) {
+            return this;
+        }
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -117,6 +156,8 @@ public final class ListenV2Connected {
         private String requestId;
 
         private int sequenceId;
+
+        private List<ListenV2ConnectedModelInfoItem> modelInfo = new ArrayList<>();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -127,6 +168,7 @@ public final class ListenV2Connected {
         public Builder from(ListenV2Connected other) {
             requestId(other.getRequestId());
             sequenceId(other.getSequenceId());
+            modelInfo(other.getModelInfo());
             return this;
         }
 
@@ -154,9 +196,50 @@ public final class ListenV2Connected {
             return this;
         }
 
+        /**
+         * <p>The models serving this request. When you request a bare model name,
+         * such as <code>flux-general-en</code>, this reports the exact versioned model
+         * that served the stream. Empty when the server sends no model information.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage addAllModelInfo(List<ListenV2ConnectedModelInfoItem> modelInfo) {
+            if (modelInfo != null) {
+                this.modelInfo.addAll(modelInfo);
+            }
+            return this;
+        }
+
+        /**
+         * <p>The models serving this request. When you request a bare model name,
+         * such as <code>flux-general-en</code>, this reports the exact versioned model
+         * that served the stream. Empty when the server sends no model information.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage addModelInfo(ListenV2ConnectedModelInfoItem modelInfo) {
+            this.modelInfo.add(modelInfo);
+            return this;
+        }
+
+        /**
+         * <p>The models serving this request. When you request a bare model name,
+         * such as <code>flux-general-en</code>, this reports the exact versioned model
+         * that served the stream. Empty when the server sends no model information.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "model_info", nulls = Nulls.SKIP)
+        public _FinalStage modelInfo(List<ListenV2ConnectedModelInfoItem> modelInfo) {
+            this.modelInfo.clear();
+            if (modelInfo != null) {
+                this.modelInfo.addAll(modelInfo);
+            }
+            return this;
+        }
+
         @java.lang.Override
         public ListenV2Connected build() {
-            return new ListenV2Connected(requestId, sequenceId, additionalProperties);
+            return new ListenV2Connected(requestId, sequenceId, modelInfo, additionalProperties);
         }
 
         @java.lang.Override
