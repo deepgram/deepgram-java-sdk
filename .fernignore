@@ -68,7 +68,8 @@ src/main/java/com/deepgram/resources/agent/v1/websocket/V1WebSocketClient.java
 src/main/java/com/deepgram/resources/listen/v1/websocket/V1ConnectOptions.java
 src/main/java/com/deepgram/resources/listen/v1/media/requests/ListenV1RequestUrl.java
 src/main/java/com/deepgram/resources/listen/v1/media/requests/MediaTranscribeRequestOctetStream.java
-# ListenV2Connected._FinalStage gained modelInfo(...) for the optional model_info field; same default no-op treatment.
+# ListenV2Connected: model_info is optional in the spec but modeled as a required List in Java (empty when absent),
+# with default no-op _FinalStage builder methods for existing stage implementations.
 src/main/java/com/deepgram/resources/listen/v2/types/ListenV2Connected.java
 
 # Preserve existing AgentV1ConversationText builder implementations after adding conversationalBehavior.

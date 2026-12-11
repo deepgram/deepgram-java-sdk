@@ -26,6 +26,7 @@ import com.deepgram.resources.listen.v1.types.ListenV1ResultsMetadata;
 import com.deepgram.resources.listen.v1.websocket.V1ConnectOptions;
 import com.deepgram.resources.listen.v2.types.ListenV2CloseStream;
 import com.deepgram.resources.listen.v2.types.ListenV2Connected;
+import com.deepgram.resources.listen.v2.types.ListenV2ConnectedModelInfoItem;
 import com.deepgram.resources.listen.v2.types.ListenV2ForceEndTurn;
 import com.deepgram.resources.listen.v2.types.ListenV2TurnInfo;
 import com.deepgram.resources.listen.v2.types.ListenV2TurnInfoEvent;
@@ -723,13 +724,29 @@ public class RegenTypesTest {
         @DisplayName("Connected modelInfo builder methods stay default for existing stage implementations")
         void connectedModelInfoMethodsRemainDefault() throws Exception {
             assertThat(ListenV2Connected._FinalStage.class
-                            .getMethod("modelInfo", Optional.class)
-                            .isDefault())
-                    .isTrue();
-            assertThat(ListenV2Connected._FinalStage.class
                             .getMethod("modelInfo", List.class)
                             .isDefault())
                     .isTrue();
+            assertThat(ListenV2Connected._FinalStage.class
+                            .getMethod("addModelInfo", ListenV2ConnectedModelInfoItem.class)
+                            .isDefault())
+                    .isTrue();
+            assertThat(ListenV2Connected._FinalStage.class
+                            .getMethod("addAllModelInfo", List.class)
+                            .isDefault())
+                    .isTrue();
+        }
+
+        @Test
+        @DisplayName("Connected model_info is a required list, empty when the server omits it")
+        void connectedModelInfoIsRequiredList() throws Exception {
+            assertThat(ListenV2Connected.class.getMethod("getModelInfo").getReturnType())
+                    .isEqualTo(List.class);
+
+            ListenV2Connected parsed = MAPPER.readValue(
+                    "{\"type\":\"Connected\",\"request_id\":\"r1\",\"sequence_id\":0}", ListenV2Connected.class);
+
+            assertThat(parsed.getModelInfo()).isEmpty();
         }
 
         @Test
@@ -740,9 +757,9 @@ public class RegenTypesTest {
 
             ListenV2Connected parsed = MAPPER.readValue(json, ListenV2Connected.class);
 
-            assertThat(parsed.getModelInfo()).hasValueSatisfying(items -> assertThat(items)
+            assertThat(parsed.getModelInfo())
                     .singleElement()
-                    .satisfies(item -> assertThat(item.getName()).isEqualTo("flux-general-en-v1.5")));
+                    .satisfies(item -> assertThat(item.getName()).isEqualTo("flux-general-en-v1.5"));
             assertThat(MAPPER.readValue(MAPPER.writeValueAsString(parsed), ListenV2Connected.class))
                     .isEqualTo(parsed);
         }
