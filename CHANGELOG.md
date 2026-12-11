@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.13.0](https://github.com/deepgram/deepgram-java-sdk/compare/v0.12.0...v0.13.0) (2026-12-10)
+
+
+### ⚠ BREAKING CHANGES
+
+* **regen:** `AgentV1SettingsAudioInputEncoding` drops `FLAC`, `OPUS`, `OGG_OPUS`, `AMR_NB`, `AMR_WB`, `SPEEX` and `G729` and their `Visitor` methods; the Voice Agent API already rejects them, so use `LINEAR16`, `LINEAR32`, `ALAW` or `MULAW`. The think-models list item `AgentThinkModelsV1ResponseModelsItem` is now discriminated on `provider`: `...ItemZero`/`One`/`Two`/`Three`/`Id` are replaced by `AgentThinkModelOpenAi`/`Anthropic`/`Google`/`Groq`/`AwsBedrock` (plus new `Nvidia` and `Deepgram`), `...ItemZeroId`/`OneId`/`TwoId` by `AgentThinkModelOpenAiId`/`AnthropicId`/`GoogleId`; `of(...)` becomes `openAi(...)`, `anthropic(...)` and so on, `get()` becomes `getOpenAi()` and friends or `visit(...)`, and the provider types drop `getProvider()` (use `isOpenAi()` and friends or the Visitor). `AgentThinkModelsV1ResponseModelsItem.Visitor` now has seven `visit<Provider>` methods plus `_visitUnknown`. `DeepgramModel.Visitor` gains 105 abstract methods for the new Flux voices, so implementations must add them, and a Visitor compiled against 0.12.0 throws `AbstractMethodError` on a new voice. See docs/Migrating-v0.12-to-v0.13.md.
+
+### Features
+
+* **regen:** narrow agent input encodings, add Flux voices and Think model variants. Voice Agent `Settings` input encodings are now `LINEAR16`, `LINEAR32`, `ALAW` and `MULAW`; a value the SDK no longer models still deserializes as `UNKNOWN` and round-trips. `DeepgramModel` adds 105 Flux voices and removes none (`flux-renee-en` is no longer deprecated). The think-models list now deserializes every model to its own provider type (`AgentThinkModelOpenAi`, `Anthropic`, `Google`, `Groq`, `AwsBedrock`, plus new `Nvidia` and `Deepgram`), and a provider the SDK does not model yet is kept as raw JSON and round-trips instead of failing. A Groq think model now serializes a single `id` key. See docs/Migrating-v0.12-to-v0.13.md. ([#151](https://github.com/deepgram/deepgram-java-sdk/issues/151)) ([c362e2e](https://github.com/deepgram/deepgram-java-sdk/commit/c362e2ed15b63f1875ec894b1c96d81d094667d9))
+
+
+### Bug Fixes
+
+* **examples:** the Speak V1 and V2 WebSocket examples now write playable `.wav` files. The streaming TTS API sends headerless Linear16 PCM, so the old output had no RIFF/WAVE header and WAV decoders rejected it. The examples now stream PCM to disk and write the header on close, using the byte count and the sample rate requested on the WebSocket (24 kHz for Speak V1, 16 kHz for Speak V2). ([#146](https://github.com/deepgram/deepgram-java-sdk/issues/146)) ([011cc25](https://github.com/deepgram/deepgram-java-sdk/commit/011cc257ccb8767810e3b3846755ba4d7c976ead))
+* **examples:** pace SageMaker WAV streams using the format chunk. The SageMaker live streaming example read the sample rate and block alignment at fixed offsets, so a WAV with a metadata chunk such as `JUNK` before `fmt ` paced sends wrongly (15 µs instead of 256,000 µs per 8 KiB), or stalled after the first send when a zero-filled chunk made the delay `Long.MAX_VALUE`. It now walks the RIFF chunks in order, including the padding byte after odd-sized chunks, and reads the pacing fields from the format chunk. The example still sends the original WAV bytes. ([#147](https://github.com/deepgram/deepgram-java-sdk/issues/147)) ([e5abb67](https://github.com/deepgram/deepgram-java-sdk/commit/e5abb67622e98692f801315c85d10c5f21aa03df))
+
 ## [0.12.0](https://github.com/deepgram/deepgram-java-sdk/compare/v0.11.5...v0.12.0) (2026-12-03)
 
 
