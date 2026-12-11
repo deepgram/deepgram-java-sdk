@@ -138,9 +138,13 @@ public final class ListenV2Connected {
          * that served the stream. This field is omitted when no model
          * information is available.</p>
          */
-        _FinalStage modelInfo(Optional<List<ListenV2ConnectedModelInfoItem>> modelInfo);
+        default _FinalStage modelInfo(Optional<List<ListenV2ConnectedModelInfoItem>> modelInfo) {
+            return this;
+        }
 
-        _FinalStage modelInfo(List<ListenV2ConnectedModelInfoItem> modelInfo);
+        default _FinalStage modelInfo(List<ListenV2ConnectedModelInfoItem> modelInfo) {
+            return this;
+        }
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)

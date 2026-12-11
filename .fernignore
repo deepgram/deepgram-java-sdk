@@ -68,6 +68,8 @@ src/main/java/com/deepgram/resources/agent/v1/websocket/V1WebSocketClient.java
 src/main/java/com/deepgram/resources/listen/v1/websocket/V1ConnectOptions.java
 src/main/java/com/deepgram/resources/listen/v1/media/requests/ListenV1RequestUrl.java
 src/main/java/com/deepgram/resources/listen/v1/media/requests/MediaTranscribeRequestOctetStream.java
+# ListenV2Connected._FinalStage gained modelInfo(...) for the optional model_info field; same default no-op treatment.
+src/main/java/com/deepgram/resources/listen/v2/types/ListenV2Connected.java
 
 # Preserve existing AgentV1ConversationText builder implementations after adding conversationalBehavior.
 src/main/java/com/deepgram/resources/agent/v1/types/AgentV1ConversationText.java
@@ -123,6 +125,10 @@ src/main/java/com/deepgram/types/AgentThinkModelGroq.java
 # Preserve binary-compatible Visitor implementations from before this generated enum added
 # CONTROL_COMBINATION_INVALID. The default method routes old visitors through visitUnknown.
 src/main/java/com/deepgram/resources/speak/v2/types/SpeakV2ConfigureFailureCode.java
+
+# Preserve binary-compatible Visitor implementations from before ListenV2Model added the versioned Flux
+# models (flux-general-{en,multi}-v1.{0,5}). The default methods route old visitors through visitUnknown.
+src/main/java/com/deepgram/types/ListenV2Model.java
 
 # Build and project configuration
 build.gradle

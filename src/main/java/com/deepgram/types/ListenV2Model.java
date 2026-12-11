@@ -113,15 +113,23 @@ public final class ListenV2Model {
     public interface Visitor<T> {
         T visitFluxGeneralEn();
 
-        T visitFluxGeneralEnV10();
+        default T visitFluxGeneralEnV10() {
+            return visitUnknown("flux-general-en-v1.0");
+        }
 
-        T visitFluxGeneralEnV15();
+        default T visitFluxGeneralEnV15() {
+            return visitUnknown("flux-general-en-v1.5");
+        }
 
         T visitFluxGeneralMulti();
 
-        T visitFluxGeneralMultiV10();
+        default T visitFluxGeneralMultiV10() {
+            return visitUnknown("flux-general-multi-v1.0");
+        }
 
-        T visitFluxGeneralMultiV15();
+        default T visitFluxGeneralMultiV15() {
+            return visitUnknown("flux-general-multi-v1.5");
+        }
 
         T visitUnknown(String unknownType);
     }
