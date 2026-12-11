@@ -7,8 +7,11 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 public final class ListenV2Model {
+    // Manual patch (see AGENTS.md): the versioned Flux models are backed by Value.UNKNOWN instead of new
+    // Value constants, so exhaustive switches over getEnumValue() and existing Visitor implementations
+    // compiled against earlier releases keep working. They visit through visitUnknown(<wire value>).
     public static final ListenV2Model FLUX_GENERAL_EN_V15 =
-            new ListenV2Model(Value.FLUX_GENERAL_EN_V15, "flux-general-en-v1.5");
+            new ListenV2Model(Value.UNKNOWN, "flux-general-en-v1.5");
 
     public static final ListenV2Model FLUX_GENERAL_EN = new ListenV2Model(Value.FLUX_GENERAL_EN, "flux-general-en");
 
@@ -16,13 +19,13 @@ public final class ListenV2Model {
             new ListenV2Model(Value.FLUX_GENERAL_MULTI, "flux-general-multi");
 
     public static final ListenV2Model FLUX_GENERAL_EN_V10 =
-            new ListenV2Model(Value.FLUX_GENERAL_EN_V10, "flux-general-en-v1.0");
+            new ListenV2Model(Value.UNKNOWN, "flux-general-en-v1.0");
 
     public static final ListenV2Model FLUX_GENERAL_MULTI_V10 =
-            new ListenV2Model(Value.FLUX_GENERAL_MULTI_V10, "flux-general-multi-v1.0");
+            new ListenV2Model(Value.UNKNOWN, "flux-general-multi-v1.0");
 
     public static final ListenV2Model FLUX_GENERAL_MULTI_V15 =
-            new ListenV2Model(Value.FLUX_GENERAL_MULTI_V15, "flux-general-multi-v1.5");
+            new ListenV2Model(Value.UNKNOWN, "flux-general-multi-v1.5");
 
     private final Value value;
 
@@ -56,18 +59,10 @@ public final class ListenV2Model {
 
     public <T> T visit(Visitor<T> visitor) {
         switch (value) {
-            case FLUX_GENERAL_EN_V15:
-                return visitor.visitFluxGeneralEnV15();
             case FLUX_GENERAL_EN:
                 return visitor.visitFluxGeneralEn();
             case FLUX_GENERAL_MULTI:
                 return visitor.visitFluxGeneralMulti();
-            case FLUX_GENERAL_EN_V10:
-                return visitor.visitFluxGeneralEnV10();
-            case FLUX_GENERAL_MULTI_V10:
-                return visitor.visitFluxGeneralMultiV10();
-            case FLUX_GENERAL_MULTI_V15:
-                return visitor.visitFluxGeneralMultiV15();
             case UNKNOWN:
             default:
                 return visitor.visitUnknown(string);
@@ -97,15 +92,7 @@ public final class ListenV2Model {
     public enum Value {
         FLUX_GENERAL_EN,
 
-        FLUX_GENERAL_EN_V10,
-
-        FLUX_GENERAL_EN_V15,
-
         FLUX_GENERAL_MULTI,
-
-        FLUX_GENERAL_MULTI_V10,
-
-        FLUX_GENERAL_MULTI_V15,
 
         UNKNOWN
     }
@@ -113,23 +100,7 @@ public final class ListenV2Model {
     public interface Visitor<T> {
         T visitFluxGeneralEn();
 
-        default T visitFluxGeneralEnV10() {
-            return visitUnknown("flux-general-en-v1.0");
-        }
-
-        default T visitFluxGeneralEnV15() {
-            return visitUnknown("flux-general-en-v1.5");
-        }
-
         T visitFluxGeneralMulti();
-
-        default T visitFluxGeneralMultiV10() {
-            return visitUnknown("flux-general-multi-v1.0");
-        }
-
-        default T visitFluxGeneralMultiV15() {
-            return visitUnknown("flux-general-multi-v1.5");
-        }
 
         T visitUnknown(String unknownType);
     }

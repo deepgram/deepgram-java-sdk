@@ -126,8 +126,8 @@ src/main/java/com/deepgram/types/AgentThinkModelGroq.java
 # CONTROL_COMBINATION_INVALID. The default method routes old visitors through visitUnknown.
 src/main/java/com/deepgram/resources/speak/v2/types/SpeakV2ConfigureFailureCode.java
 
-# Preserve binary-compatible Visitor implementations from before ListenV2Model added the versioned Flux
-# models (flux-general-{en,multi}-v1.{0,5}). The default methods route old visitors through visitUnknown.
+# Versioned Flux models (flux-general-{en,multi}-v1.{0,5}) are backed by Value.UNKNOWN rather than new Value
+# constants and Visitor methods, so exhaustive switches and existing Visitor implementations keep working.
 src/main/java/com/deepgram/types/ListenV2Model.java
 
 # Build and project configuration

@@ -678,7 +678,7 @@ public class RegenTypesTest {
     class ListenV2VersionedModelCompatibility {
 
         @Test
-        @DisplayName("versioned Flux models use visitUnknown when an older visitor omits them")
+        @DisplayName("versioned Flux models route through visitUnknown with their wire value")
         void versionedModelsUseUnknownVisitorMethod() {
             ListenV2Model.Visitor<String> visitor = new ListenV2Model.Visitor<>() {
                 @Override
@@ -704,6 +704,19 @@ public class RegenTypesTest {
             assertThat(ListenV2Model.FLUX_GENERAL_MULTI_V15.visit(visitor))
                     .isEqualTo("unknown:flux-general-multi-v1.5");
             assertThat(ListenV2Model.FLUX_GENERAL_EN.visit(visitor)).isEqualTo("flux-general-en");
+        }
+
+        @Test
+        @DisplayName("versioned Flux models add no Value constants, so exhaustive enum switches keep compiling")
+        void versionedModelsKeepValueEnumUnchanged() {
+            assertThat(ListenV2Model.Value.values())
+                    .containsExactly(
+                            ListenV2Model.Value.FLUX_GENERAL_EN,
+                            ListenV2Model.Value.FLUX_GENERAL_MULTI,
+                            ListenV2Model.Value.UNKNOWN);
+            assertThat(ListenV2Model.FLUX_GENERAL_EN_V15.getEnumValue()).isEqualTo(ListenV2Model.Value.UNKNOWN);
+            assertThat(ListenV2Model.valueOf("flux-general-en-v1.5")).isSameAs(ListenV2Model.FLUX_GENERAL_EN_V15);
+            assertThat(ListenV2Model.valueOf("flux-general-en-v1.5").toString()).isEqualTo("flux-general-en-v1.5");
         }
 
         @Test
