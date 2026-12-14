@@ -763,6 +763,42 @@ public class RegenTypesTest {
             assertThat(MAPPER.readValue(MAPPER.writeValueAsString(parsed), ListenV2Connected.class))
                     .isEqualTo(parsed);
         }
+
+        @Test
+        @DisplayName("Connected builder add methods store model_info on the concrete builder")
+        void connectedModelInfoAddMethodsStoreOnBuilder() {
+            ListenV2ConnectedModelInfoItem item = ListenV2ConnectedModelInfoItem.builder()
+                    .uuid("u1")
+                    .name("flux-general-en-v1.5")
+                    .build();
+
+            assertThat(ListenV2Connected.builder()
+                            .requestId("r1")
+                            .sequenceId(0)
+                            .addModelInfo(item)
+                            .build()
+                            .getModelInfo())
+                    .containsExactly(item);
+
+            assertThat(ListenV2Connected.builder()
+                            .requestId("r1")
+                            .sequenceId(0)
+                            .addAllModelInfo(List.of(item))
+                            .build()
+                            .getModelInfo())
+                    .containsExactly(item);
+        }
+
+        @Test
+        @DisplayName("Connected omits model_info from JSON and toString() when it is empty")
+        void connectedEmptyModelInfoIsOmitted() throws Exception {
+            ListenV2Connected connected =
+                    ListenV2Connected.builder().requestId("r1").sequenceId(0).build();
+
+            assertThat(connected.getModelInfo()).isEmpty();
+            assertThat(MAPPER.writeValueAsString(connected)).doesNotContain("model_info");
+            assertThat(connected.toString()).doesNotContain("model_info");
+        }
     }
 
     @Nested

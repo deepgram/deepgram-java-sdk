@@ -73,8 +73,10 @@ public final class ListenV2Connected {
      * that served the stream. Empty when the server sends no model information.
      */
     // Manual patch (see AGENTS.md): the spec marks model_info optional, but the Java SDK models it as a required
-    // list so callers get List rather than Optional<List>. A payload without it yields an empty list.
+    // list so callers get List rather than Optional<List>. A payload without it yields an empty list, and
+    // NON_EMPTY keeps an empty list off the wire and out of toString(), matching the spec's optional shape.
     @JsonProperty("model_info")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
     public List<ListenV2ConnectedModelInfoItem> getModelInfo() {
         return modelInfo;
     }

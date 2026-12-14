@@ -10,6 +10,14 @@ public final class ListenV2Model {
     // Manual patch (see AGENTS.md): the versioned Flux models are backed by Value.UNKNOWN instead of new
     // Value constants, so exhaustive switches over getEnumValue() and existing Visitor implementations
     // compiled against earlier releases keep working. They visit through visitUnknown(<wire value>).
+
+    /**
+     * Flux English v1.5. Sends <code>flux-general-en-v1.5</code> on the wire.
+     * <p>This value is deliberately absent from {@link Value}, so that existing exhaustive switches and
+     * {@link Visitor} implementations keep compiling: {@link #getEnumValue()} returns {@link Value#UNKNOWN}
+     * and {@link #visit(Visitor)} dispatches to {@link Visitor#visitUnknown(String)}. To match a specific
+     * version, compare {@link #toString()} against the model name rather than switching on the enum.</p>
+     */
     public static final ListenV2Model FLUX_GENERAL_EN_V15 =
             new ListenV2Model(Value.UNKNOWN, "flux-general-en-v1.5");
 
@@ -18,12 +26,24 @@ public final class ListenV2Model {
     public static final ListenV2Model FLUX_GENERAL_MULTI =
             new ListenV2Model(Value.FLUX_GENERAL_MULTI, "flux-general-multi");
 
+    /**
+     * Flux English v1.0. Sends <code>flux-general-en-v1.0</code> on the wire.
+     * <p>{@link #getEnumValue()} returns {@link Value#UNKNOWN} by design; see {@link #FLUX_GENERAL_EN_V15}.</p>
+     */
     public static final ListenV2Model FLUX_GENERAL_EN_V10 =
             new ListenV2Model(Value.UNKNOWN, "flux-general-en-v1.0");
 
+    /**
+     * Flux Multilingual v1.0. Sends <code>flux-general-multi-v1.0</code> on the wire.
+     * <p>{@link #getEnumValue()} returns {@link Value#UNKNOWN} by design; see {@link #FLUX_GENERAL_EN_V15}.</p>
+     */
     public static final ListenV2Model FLUX_GENERAL_MULTI_V10 =
             new ListenV2Model(Value.UNKNOWN, "flux-general-multi-v1.0");
 
+    /**
+     * Flux Multilingual v1.5. Sends <code>flux-general-multi-v1.5</code> on the wire.
+     * <p>{@link #getEnumValue()} returns {@link Value#UNKNOWN} by design; see {@link #FLUX_GENERAL_EN_V15}.</p>
+     */
     public static final ListenV2Model FLUX_GENERAL_MULTI_V15 =
             new ListenV2Model(Value.UNKNOWN, "flux-general-multi-v1.5");
 
