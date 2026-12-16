@@ -30,42 +30,43 @@ DeepgramClient client = DeepgramClient.builder()
 
 ```java
 import com.deepgram.resources.listen.v2.types.ListenV2CloseStream;
-import com.deepgram.resources.listen.v2.types.ListenV2CloseStreamType;
 import com.deepgram.resources.listen.v2.websocket.V2ConnectOptions;
 import com.deepgram.resources.listen.v2.websocket.V2WebSocketClient;
+import com.deepgram.types.ListenV2Model;
 import java.util.concurrent.TimeUnit;
 
 V2WebSocketClient wsClient = client.listen().v2().v2WebSocket();
 
 wsClient.onConnected(connected ->
-        System.out.println("request_id=" + connected.getRequestId()));
+        System.out.println("request_id=" + connected.getRequestId()
+                + " model_info=" + connected.getModelInfo()));
 
 wsClient.onTurnInfo(turnInfo -> {
-    System.out.printf("[%s] turn=%.0f transcript=\"%s\"%n",
+    System.out.printf("[%s] turn=%d transcript=\"%s\"%n",
             turnInfo.getEvent(),
             turnInfo.getTurnIndex(),
             turnInfo.getTranscript());
 });
 
 wsClient.connect(V2ConnectOptions.builder()
-        .model("flux-general-en")
+        .model(ListenV2Model.FLUX_GENERAL_EN)
         .build())
         .get(10, TimeUnit.SECONDS);
 
 // wsClient.sendMedia(okio.ByteString.of(audioChunk));
 
-wsClient.sendCloseStream(ListenV2CloseStream.builder()
-        .type(ListenV2CloseStreamType.CLOSE_STREAM)
-        .build());
+wsClient.sendCloseStream(ListenV2CloseStream.builder().build());
 ```
 
 ## Key parameters / API surface
 
 - Entry point: `client.listen().v2().v2WebSocket()`
-- Required connect field: `model(String)`
-- Verified connect options in source: `encoding`, `sampleRate`, `eagerEotThreshold`, `eotThreshold`, `eotTimeoutMs`, `keyterm`, `mipOptOut`, `tag`
-- Send methods: `sendMedia(...)`, `sendCloseStream(...)`
-- Event handlers: `onConnected(Consumer<ListenV2Connected>)`, `onTurnInfo(...)`, `onErrorMessage(...)`, plus generic connection/error hooks
+- Required connect field: `model(ListenV2Model)`
+- Verified connect options in source: `encoding`, `sampleRate`, `eagerEotThreshold`, `eotThreshold`, `eotTimeoutMs`, `keyterm`, `languageHint`, `mipOptOut`, `numerals`, `profanityFilter`, `redact`, `redactUsage`, `tag`
+- Send methods: `sendMedia(...)`, `sendCloseStream(...)`, `sendForceEndTurn(...)`, `sendConfigure(...)`
+- Event handlers: `onConnected(Consumer<ListenV2Connected>)`, `onTurnInfo(...)`, `onConfigureSuccess(...)`, `onConfigureFailure(...)`, `onWarning(...)`, `onErrorMessage(...)`, plus generic connection/error hooks
+- Models: `ListenV2Model.FLUX_GENERAL_EN` and `FLUX_GENERAL_MULTI` are bare names that Deepgram resolves to a specific version (not necessarily the newest). `FLUX_GENERAL_EN_V10`, `FLUX_GENERAL_EN_V15`, `FLUX_GENERAL_MULTI_V10` and `FLUX_GENERAL_MULTI_V15` pin one. `connected.getModelInfo()` reports which version served the stream (an empty list when the server sends none). The versioned constants return `Value.UNKNOWN` from `getEnumValue()` and reach `visitUnknown(...)` in a `Visitor`, so compare with `equals()` or `toString()`.
+- Per-word language: on `flux-general-multi-v1.5`, each word in `turnInfo.getWords()` carries `getLanguage()` (`Optional<String>`, a language code such as `es`). v1.0 and English models leave it empty, so always check `isPresent()`. `turnInfo.getLanguages()` lists the languages detected across the turn.
 
 ## API reference (layered)
 
@@ -80,9 +81,9 @@ wsClient.sendCloseStream(ListenV2CloseStream.builder()
 ## Gotchas
 
 1. **This is WebSocket-only in the Java SDK.** There is no REST helper for `/v2/listen` here.
-2. **`model` is a plain `String`, not an enum.** Use Flux model IDs such as `flux-general-en` exactly.
+2. **`model` takes a `ListenV2Model`, not a `String`.** Use the constants (`ListenV2Model.FLUX_GENERAL_MULTI_V15`) or `ListenV2Model.valueOf("flux-general-en")` for a name the SDK does not list yet.
 3. **Close with `sendCloseStream(...)`, not Listen V1 finalize.** The message type is different from v1.
-4. **The current Java connect options do not expose `language_hint`.** Do not assume the Python surface exists here.
+4. **`languageHint(...)` on `V2ConnectOptions` constrains Flux STT Multilingual language detection.** Pass `ListenV2LanguageHint.of(List.of("en", "es"))` at connect time, or `ListenV2Configure.builder().languageHints(...)` with `sendConfigure(...)` mid-stream. Supported codes depend on the model version: see https://developers.deepgram.com/docs/flux/language-prompting.
 5. **Turn events are the main payload.** Handle `onTurnInfo(...)`, not Listen V1 `onResults(...)`.
 6. **You still need to stream binary audio manually.** The example only wires handlers and close flow.
 7. **Wait for `connect(...).get(...)` before sending media.** The client is async but not fire-and-forget.
@@ -90,6 +91,7 @@ wsClient.sendCloseStream(ListenV2CloseStream.builder()
 ## Example files in this repo
 
 - `examples/listen/LiveStreamingV2.java`
+- `examples/listen/ForceEndTurn.java`
 
 ## Central product skills
 
