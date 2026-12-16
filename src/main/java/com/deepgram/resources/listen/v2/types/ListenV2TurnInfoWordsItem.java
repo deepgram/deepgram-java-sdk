@@ -159,6 +159,8 @@ public final class ListenV2TurnInfoWordsItem {
 
         _FinalStage end(Double end);
 
+        // Manual patch (see AGENTS.md): language(...) are default no-ops so _FinalStage implementations compiled
+        // against 0.13.x keep compiling. The generated Builder overrides both.
         /**
          * <p>The language code attributed to this word. Only present when
          * <code>flux-general-multi-v1.5</code> serves the stream.</p>

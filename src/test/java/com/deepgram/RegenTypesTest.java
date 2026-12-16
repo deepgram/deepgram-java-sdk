@@ -96,7 +96,7 @@ public class RegenTypesTest {
     private static final ObjectMapper MAPPER = ObjectMappers.JSON_MAPPER;
 
     @Nested
-    @DisplayName("ListenV2TurnInfoWordsItem optional start/end")
+    @DisplayName("ListenV2TurnInfoWordsItem optional fields")
     class TurnInfoWordsItem {
 
         @Test
