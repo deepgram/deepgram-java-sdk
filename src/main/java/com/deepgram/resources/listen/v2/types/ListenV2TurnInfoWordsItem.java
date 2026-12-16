@@ -163,9 +163,13 @@ public final class ListenV2TurnInfoWordsItem {
          * <p>The language code attributed to this word. Only present when
          * <code>flux-general-multi-v1.5</code> serves the stream.</p>
          */
-        _FinalStage language(Optional<String> language);
+        default _FinalStage language(Optional<String> language) {
+            return this;
+        }
 
-        _FinalStage language(String language);
+        default _FinalStage language(String language) {
+            return this;
+        }
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)

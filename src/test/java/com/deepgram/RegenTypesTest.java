@@ -128,6 +128,49 @@ public class RegenTypesTest {
             assertThat(parsed.getStart()).isEmpty();
             assertThat(parsed.getEnd()).isEmpty();
         }
+
+        @Test
+        @DisplayName("round-trips the per-word language sent by flux-general-multi-v1.5")
+        void roundTripsLanguage() throws Exception {
+            String json = "{\"word\":\"recuerdo\",\"confidence\":0.97,\"start\":0.2,\"end\":0.6,\"language\":\"es\"}";
+
+            ListenV2TurnInfoWordsItem parsed = MAPPER.readValue(json, ListenV2TurnInfoWordsItem.class);
+
+            assertThat(parsed.getLanguage()).contains("es");
+            assertThat(parsed.getAdditionalProperties()).doesNotContainKey("language");
+            assertThat(MAPPER.readValue(MAPPER.writeValueAsString(parsed), ListenV2TurnInfoWordsItem.class))
+                    .isEqualTo(parsed);
+            assertThat(ListenV2TurnInfoWordsItem.builder()
+                            .word("recuerdo")
+                            .confidence(0.97f)
+                            .language("es")
+                            .build()
+                            .getLanguage())
+                    .contains("es");
+        }
+
+        @Test
+        @DisplayName("language is empty when the model does not send it")
+        void languageAbsentIsEmpty() throws Exception {
+            ListenV2TurnInfoWordsItem parsed =
+                    MAPPER.readValue("{\"word\":\"hello\",\"confidence\":0.97}", ListenV2TurnInfoWordsItem.class);
+
+            assertThat(parsed.getLanguage()).isEmpty();
+            assertThat(MAPPER.writeValueAsString(parsed)).doesNotContain("language");
+        }
+
+        @Test
+        @DisplayName("language builder methods stay default for existing stage implementations")
+        void languageMethodsRemainDefault() throws Exception {
+            assertThat(ListenV2TurnInfoWordsItem._FinalStage.class
+                            .getMethod("language", Optional.class)
+                            .isDefault())
+                    .isTrue();
+            assertThat(ListenV2TurnInfoWordsItem._FinalStage.class
+                            .getMethod("language", String.class)
+                            .isDefault())
+                    .isTrue();
+        }
     }
 
     @Nested
