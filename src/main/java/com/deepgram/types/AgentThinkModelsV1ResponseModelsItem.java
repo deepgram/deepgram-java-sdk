@@ -11,50 +11,11 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import com.fasterxml.jackson.annotation.JsonValue;
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.fasterxml.jackson.databind.jsontype.TypeSerializer;
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
-import com.fasterxml.jackson.databind.ser.std.StdSerializer;
-import java.io.IOException;
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-@JsonDeserialize(using = AgentThinkModelsV1ResponseModelsItem.Deserializer.class)
 public final class AgentThinkModelsV1ResponseModelsItem {
     private final Value value;
-
-    // Manual patch (see AGENTS.md): Jackson reads the `provider` type id as text and writes it back into the
-    // payload as a string, so an unknown item with a non-string `provider` (for example 7 or null) would
-    // re-serialize as "7" or "null". A non-string `provider` can never match a known variant, so it goes
-    // straight to the unknown variant with the payload untouched. Every other item uses the generated
-    // type-id dispatch on Value.
-    static final class Deserializer extends StdDeserializer<AgentThinkModelsV1ResponseModelsItem> {
-        Deserializer() {
-            super(AgentThinkModelsV1ResponseModelsItem.class);
-        }
-
-        @Override
-        @SuppressWarnings("unchecked")
-        public AgentThinkModelsV1ResponseModelsItem deserialize(JsonParser p, DeserializationContext ctxt)
-                throws IOException {
-            JsonNode node = p.readValueAsTree();
-            JsonNode provider = node.isObject() ? node.get("provider") : null;
-            if (provider != null && !provider.isTextual()) {
-                Map<String, Object> raw = ctxt.readTreeAsValue(node, Map.class);
-                return new AgentThinkModelsV1ResponseModelsItem(new _UnknownValue(raw));
-            }
-            return new AgentThinkModelsV1ResponseModelsItem(ctxt.readTreeAsValue(node, Value.class));
-        }
-    }
 
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     private AgentThinkModelsV1ResponseModelsItem(Value value) {
@@ -176,7 +137,7 @@ public final class AgentThinkModelsV1ResponseModelsItem {
 
     public Optional<Object> _getUnknown() {
         if (_isUnknown()) {
-            return Optional.ofNullable(((_UnknownValue) value).value);
+            return Optional.of(((_UnknownValue) value).value);
         }
         return Optional.empty();
     }
@@ -516,40 +477,15 @@ public final class AgentThinkModelsV1ResponseModelsItem {
         }
     }
 
-    // Manual patch (see AGENTS.md): Fern generates an empty-bodied _UnknownValue that discards the payload,
-    // leaving the unknown variant with null state (re-serializes as null; equals() and _getUnknown() throw
-    // NullPointerException). This keeps the raw JSON object, including `provider`, so a provider the SDK
-    // does not model yet is preserved and round-trips.
-    @JsonSerialize(using = _UnknownValue.RawSerializer.class)
+    @JsonIgnoreProperties("provider")
     private static final class _UnknownValue implements Value {
-        // Writes the raw object as-is. The payload already carries `provider` (or lacks it), so the
-        // type id Jackson would add for the Value interface is skipped.
-        static final class RawSerializer extends StdSerializer<_UnknownValue> {
-            RawSerializer() {
-                super(_UnknownValue.class);
-            }
+        private String type;
 
-            @Override
-            public void serialize(_UnknownValue unknown, JsonGenerator gen, SerializerProvider provider)
-                    throws IOException {
-                provider.defaultSerializeValue(unknown.value, gen);
-            }
+        @JsonValue
+        private Object value;
 
-            @Override
-            public void serializeWithType(
-                    _UnknownValue unknown, JsonGenerator gen, SerializerProvider provider, TypeSerializer typeSer)
-                    throws IOException {
-                serialize(unknown, gen, provider);
-            }
-        }
-
-        private final Map<String, Object> value;
-
-        @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
-        private _UnknownValue(Map<String, Object> value) {
-            // Top-level unmodifiable only: nested objects and lists are shared with the parsed payload.
-            this.value = value == null ? null : Collections.unmodifiableMap(new LinkedHashMap<>(value));
-        }
+        @JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
+        private _UnknownValue(@JsonProperty("value") Object value) {}
 
         @java.lang.Override
         public <T> T visit(Visitor<T> visitor) {
@@ -559,17 +495,21 @@ public final class AgentThinkModelsV1ResponseModelsItem {
         @java.lang.Override
         public boolean equals(Object other) {
             if (this == other) return true;
-            return other instanceof _UnknownValue && Objects.equals(value, ((_UnknownValue) other).value);
+            return other instanceof _UnknownValue && equalTo((_UnknownValue) other);
+        }
+
+        private boolean equalTo(_UnknownValue other) {
+            return type.equals(other.type) && value.equals(other.value);
         }
 
         @java.lang.Override
         public int hashCode() {
-            return Objects.hash(this.value);
+            return Objects.hash(this.type, this.value);
         }
 
         @java.lang.Override
         public String toString() {
-            return "AgentThinkModelsV1ResponseModelsItem{" + "value: " + value + "}";
+            return "AgentThinkModelsV1ResponseModelsItem{" + "type: " + type + ", value: " + value + "}";
         }
     }
 }

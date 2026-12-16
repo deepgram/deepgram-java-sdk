@@ -12,11 +12,11 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
@@ -26,14 +26,14 @@ public final class ListenV2Connected {
 
     private final int sequenceId;
 
-    private final List<ListenV2ConnectedModelInfoItem> modelInfo;
+    private final Optional<List<ListenV2ConnectedModelInfoItem>> modelInfo;
 
     private final Map<String, Object> additionalProperties;
 
     private ListenV2Connected(
             String requestId,
             int sequenceId,
-            List<ListenV2ConnectedModelInfoItem> modelInfo,
+            Optional<List<ListenV2ConnectedModelInfoItem>> modelInfo,
             Map<String, Object> additionalProperties) {
         this.requestId = requestId;
         this.sequenceId = sequenceId;
@@ -70,14 +70,11 @@ public final class ListenV2Connected {
     /**
      * @return The models serving this request. When you request a bare model name,
      * such as <code>flux-general-en</code>, this reports the exact versioned model
-     * that served the stream. Empty when the server sends no model information.
+     * that served the stream. This field is omitted when no model
+     * information is available.
      */
-    // Manual patch (see AGENTS.md): the spec marks model_info optional, but the Java SDK models it as a required
-    // list so callers get List rather than Optional<List>. A payload without it yields an empty list, and
-    // NON_EMPTY keeps an empty list off the wire and out of toString(), matching the spec's optional shape.
     @JsonProperty("model_info")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    public List<ListenV2ConnectedModelInfoItem> getModelInfo() {
+    public Optional<List<ListenV2ConnectedModelInfoItem>> getModelInfo() {
         return modelInfo;
     }
 
@@ -138,19 +135,12 @@ public final class ListenV2Connected {
         /**
          * <p>The models serving this request. When you request a bare model name,
          * such as <code>flux-general-en</code>, this reports the exact versioned model
-         * that served the stream. Empty when the server sends no model information.</p>
+         * that served the stream. This field is omitted when no model
+         * information is available.</p>
          */
-        default _FinalStage modelInfo(List<ListenV2ConnectedModelInfoItem> modelInfo) {
-            return this;
-        }
+        _FinalStage modelInfo(Optional<List<ListenV2ConnectedModelInfoItem>> modelInfo);
 
-        default _FinalStage addModelInfo(ListenV2ConnectedModelInfoItem modelInfo) {
-            return this;
-        }
-
-        default _FinalStage addAllModelInfo(List<ListenV2ConnectedModelInfoItem> modelInfo) {
-            return this;
-        }
+        _FinalStage modelInfo(List<ListenV2ConnectedModelInfoItem> modelInfo);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -159,7 +149,7 @@ public final class ListenV2Connected {
 
         private int sequenceId;
 
-        private List<ListenV2ConnectedModelInfoItem> modelInfo = new ArrayList<>();
+        private Optional<List<ListenV2ConnectedModelInfoItem>> modelInfo = Optional.empty();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -201,41 +191,26 @@ public final class ListenV2Connected {
         /**
          * <p>The models serving this request. When you request a bare model name,
          * such as <code>flux-general-en</code>, this reports the exact versioned model
-         * that served the stream. Empty when the server sends no model information.</p>
+         * that served the stream. This field is omitted when no model
+         * information is available.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
-        public _FinalStage addAllModelInfo(List<ListenV2ConnectedModelInfoItem> modelInfo) {
-            if (modelInfo != null) {
-                this.modelInfo.addAll(modelInfo);
-            }
+        public _FinalStage modelInfo(List<ListenV2ConnectedModelInfoItem> modelInfo) {
+            this.modelInfo = Optional.ofNullable(modelInfo);
             return this;
         }
 
         /**
          * <p>The models serving this request. When you request a bare model name,
          * such as <code>flux-general-en</code>, this reports the exact versioned model
-         * that served the stream. Empty when the server sends no model information.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        public _FinalStage addModelInfo(ListenV2ConnectedModelInfoItem modelInfo) {
-            this.modelInfo.add(modelInfo);
-            return this;
-        }
-
-        /**
-         * <p>The models serving this request. When you request a bare model name,
-         * such as <code>flux-general-en</code>, this reports the exact versioned model
-         * that served the stream. Empty when the server sends no model information.</p>
+         * that served the stream. This field is omitted when no model
+         * information is available.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "model_info", nulls = Nulls.SKIP)
-        public _FinalStage modelInfo(List<ListenV2ConnectedModelInfoItem> modelInfo) {
-            this.modelInfo.clear();
-            if (modelInfo != null) {
-                this.modelInfo.addAll(modelInfo);
-            }
+        public _FinalStage modelInfo(Optional<List<ListenV2ConnectedModelInfoItem>> modelInfo) {
+            this.modelInfo = modelInfo;
             return this;
         }
 

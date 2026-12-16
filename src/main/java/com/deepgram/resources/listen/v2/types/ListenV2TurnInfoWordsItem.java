@@ -29,6 +29,8 @@ public final class ListenV2TurnInfoWordsItem {
 
     private final Optional<Double> end;
 
+    private final Optional<String> language;
+
     private final Map<String, Object> additionalProperties;
 
     private ListenV2TurnInfoWordsItem(
@@ -36,11 +38,13 @@ public final class ListenV2TurnInfoWordsItem {
             float confidence,
             Optional<Double> start,
             Optional<Double> end,
+            Optional<String> language,
             Map<String, Object> additionalProperties) {
         this.word = word;
         this.confidence = confidence;
         this.start = start;
         this.end = end;
+        this.language = language;
         this.additionalProperties = additionalProperties;
     }
 
@@ -76,6 +80,15 @@ public final class ListenV2TurnInfoWordsItem {
         return end;
     }
 
+    /**
+     * @return The language code attributed to this word. Only present when
+     * <code>flux-general-multi-v1.5</code> serves the stream.
+     */
+    @JsonProperty("language")
+    public Optional<String> getLanguage() {
+        return language;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -91,12 +104,13 @@ public final class ListenV2TurnInfoWordsItem {
         return word.equals(other.word)
                 && confidence == other.confidence
                 && start.equals(other.start)
-                && end.equals(other.end);
+                && end.equals(other.end)
+                && language.equals(other.language);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.word, this.confidence, this.start, this.end);
+        return Objects.hash(this.word, this.confidence, this.start, this.end, this.language);
     }
 
     @java.lang.Override
@@ -144,6 +158,14 @@ public final class ListenV2TurnInfoWordsItem {
         _FinalStage end(Optional<Double> end);
 
         _FinalStage end(Double end);
+
+        /**
+         * <p>The language code attributed to this word. Only present when
+         * <code>flux-general-multi-v1.5</code> serves the stream.</p>
+         */
+        _FinalStage language(Optional<String> language);
+
+        _FinalStage language(String language);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -151,6 +173,8 @@ public final class ListenV2TurnInfoWordsItem {
         private String word;
 
         private float confidence;
+
+        private Optional<String> language = Optional.empty();
 
         private Optional<Double> end = Optional.empty();
 
@@ -167,6 +191,7 @@ public final class ListenV2TurnInfoWordsItem {
             confidence(other.getConfidence());
             start(other.getStart());
             end(other.getEnd());
+            language(other.getLanguage());
             return this;
         }
 
@@ -189,6 +214,28 @@ public final class ListenV2TurnInfoWordsItem {
         @JsonSetter("confidence")
         public _FinalStage confidence(float confidence) {
             this.confidence = confidence;
+            return this;
+        }
+
+        /**
+         * <p>The language code attributed to this word. Only present when
+         * <code>flux-general-multi-v1.5</code> serves the stream.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage language(String language) {
+            this.language = Optional.ofNullable(language);
+            return this;
+        }
+
+        /**
+         * <p>The language code attributed to this word. Only present when
+         * <code>flux-general-multi-v1.5</code> serves the stream.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "language", nulls = Nulls.SKIP)
+        public _FinalStage language(Optional<String> language) {
+            this.language = language;
             return this;
         }
 
@@ -234,7 +281,7 @@ public final class ListenV2TurnInfoWordsItem {
 
         @java.lang.Override
         public ListenV2TurnInfoWordsItem build() {
-            return new ListenV2TurnInfoWordsItem(word, confidence, start, end, additionalProperties);
+            return new ListenV2TurnInfoWordsItem(word, confidence, start, end, language, additionalProperties);
         }
 
         @java.lang.Override
