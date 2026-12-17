@@ -71,6 +71,9 @@ src/main/java/com/deepgram/resources/listen/v1/media/requests/MediaTranscribeReq
 # ListenV2Connected: model_info is optional in the spec but modeled as a required List in Java (empty when absent),
 # with default no-op _FinalStage builder methods for existing stage implementations.
 src/main/java/com/deepgram/resources/listen/v2/types/ListenV2Connected.java
+# ListenV2TurnInfoWordsItem: the optional per-word language (Flux STT v1.5) is added to the public _FinalStage
+# builder interface as default no-op methods, so third-party stage implementations from 0.13.x keep compiling.
+src/main/java/com/deepgram/resources/listen/v2/types/ListenV2TurnInfoWordsItem.java
 
 # Preserve existing AgentV1ConversationText builder implementations after adding conversationalBehavior.
 src/main/java/com/deepgram/resources/agent/v1/types/AgentV1ConversationText.java

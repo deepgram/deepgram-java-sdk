@@ -184,7 +184,7 @@ public final class ListenV2TurnInfo {
 
     /**
      * @return Detected languages sorted by descending frequency in the
-     * transcript. Only present when the flux-general-multi model
+     * transcript. Only present when a Flux Multilingual model
      * detects languages in the audio.
      */
     @JsonProperty("languages")
@@ -355,7 +355,7 @@ public final class ListenV2TurnInfo {
 
         /**
          * <p>Detected languages sorted by descending frequency in the
-         * transcript. Only present when the flux-general-multi model
+         * transcript. Only present when a Flux Multilingual model
          * detects languages in the audio.</p>
          */
         _FinalStage languages(Optional<List<String>> languages);
@@ -547,7 +547,7 @@ public final class ListenV2TurnInfo {
 
         /**
          * <p>Detected languages sorted by descending frequency in the
-         * transcript. Only present when the flux-general-multi model
+         * transcript. Only present when a Flux Multilingual model
          * detects languages in the audio.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -559,7 +559,7 @@ public final class ListenV2TurnInfo {
 
         /**
          * <p>Detected languages sorted by descending frequency in the
-         * transcript. Only present when the flux-general-multi model
+         * transcript. Only present when a Flux Multilingual model
          * detects languages in the audio.</p>
          */
         @java.lang.Override

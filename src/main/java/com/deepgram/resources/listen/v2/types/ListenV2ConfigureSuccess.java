@@ -89,7 +89,7 @@ public final class ListenV2ConfigureSuccess {
     }
 
     /**
-     * @return The currently active language hints. Only applicable to the flux-general-multi model.
+     * @return The currently active language hints. Only applicable to Flux Multilingual models.
      */
     @JsonProperty("language_hints")
     public Optional<List<String>> getLanguageHints() {
@@ -202,7 +202,7 @@ public final class ListenV2ConfigureSuccess {
         _FinalStage additionalProperties(Map<String, Object> additionalProperties);
 
         /**
-         * <p>The currently active language hints. Only applicable to the flux-general-multi model.</p>
+         * <p>The currently active language hints. Only applicable to Flux Multilingual models.</p>
          */
         _FinalStage languageHints(Optional<List<String>> languageHints);
 
@@ -341,7 +341,7 @@ public final class ListenV2ConfigureSuccess {
         }
 
         /**
-         * <p>The currently active language hints. Only applicable to the flux-general-multi model.</p>
+         * <p>The currently active language hints. Only applicable to Flux Multilingual models.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -351,7 +351,7 @@ public final class ListenV2ConfigureSuccess {
         }
 
         /**
-         * <p>The currently active language hints. Only applicable to the flux-general-multi model.</p>
+         * <p>The currently active language hints. Only applicable to Flux Multilingual models.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "language_hints", nulls = Nulls.SKIP)

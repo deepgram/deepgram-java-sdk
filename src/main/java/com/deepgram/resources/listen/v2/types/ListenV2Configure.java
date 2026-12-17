@@ -73,8 +73,9 @@ public final class ListenV2Configure {
 
     /**
      * @return Language hints to constrain and prioritize language detection.
-     * Only valid when the model is flux-general-multi. If this field is not supplied,
-     * the session will continue to use the currently configured value.
+     * Only valid on Flux Multilingual models (<code>flux-general-multi</code> and its
+     * versioned names). If this field is not supplied, the session will
+     * continue to use the currently configured value.
      */
     @JsonProperty("language_hints")
     public Optional<List<String>> getLanguageHints() {
@@ -178,8 +179,9 @@ public final class ListenV2Configure {
 
         /**
          * <p>Language hints to constrain and prioritize language detection.
-         * Only valid when the model is flux-general-multi. If this field is not supplied,
-         * the session will continue to use the currently configured value.</p>
+         * Only valid on Flux Multilingual models (<code>flux-general-multi</code> and its
+         * versioned names). If this field is not supplied, the session will
+         * continue to use the currently configured value.</p>
          */
         @JsonSetter(value = "language_hints", nulls = Nulls.SKIP)
         public Builder languageHints(Optional<List<String>> languageHints) {
