@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.13.1](https://github.com/deepgram/deepgram-java-sdk/compare/v0.13.0...v0.13.1) (2026-12-17)
+
+
+### Features
+
+* **regen:** add per-word language to Flux STT turn info ([#154](https://github.com/deepgram/deepgram-java-sdk/issues/154)) ([d47fbb5](https://github.com/deepgram/deepgram-java-sdk/commit/d47fbb53724b2cebdc5b1616e9948ea0b0d29192))
+* **regen:** add versioned Flux STT model constants and Connected model_info ([#152](https://github.com/deepgram/deepgram-java-sdk/issues/152)) ([af243fd](https://github.com/deepgram/deepgram-java-sdk/commit/af243fd2f3eb6fdd290b5673e261d2d5aa1fe771))
+
 ## [0.13.0](https://github.com/deepgram/deepgram-java-sdk/compare/v0.12.0...v0.13.0) (2026-12-10)
 
 
